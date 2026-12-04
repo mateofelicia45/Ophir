@@ -1,6 +1,7 @@
 // Ficha del lugar: encabezado con acciones y las secciones de estudio en el orden
 // del prototipo. Toda referencia bíblica abre el Lector de Ophir.
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { toggleList } from '../core/lists.js';
 import { fichaVM } from '../core/ficha.js';
 import { Q_SHORT, typeShort } from '../core/labels.js';
 import { IconClose } from './icons.jsx';
@@ -77,10 +78,7 @@ export default function PlaceSheet({
 
   const isFav = store.favorites.includes(place.id);
   const isPend = store.pending.includes(place.id);
-  const toggle = (key) => onUpdateStore((s) => ({
-    ...s,
-    [key]: s[key].includes(place.id) ? s[key].filter((x) => x !== place.id) : s[key].concat(place.id),
-  }));
+  const toggle = (key) => onUpdateStore((s) => toggleList(s, key, place.id));
   const saveNote = (id, text) => onUpdateStore((s) => {
     const notes = { ...s.notes };
     if (text.trim()) notes[id] = text; else delete notes[id];
