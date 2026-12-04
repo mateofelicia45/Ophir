@@ -176,14 +176,15 @@ describe('buildStyle', () => {
     expect(dark.layers.find((l) => l.id === 'land').paint['fill-color']).toBe('#23292D');
   });
 
-  it('con selectedId la selección se filtra por id; sin él, por la propiedad sel', () => {
+  it('la selección se filtra por la propiedad sel y no entra en el estilo (elegir un lugar no lo cambia)', () => {
     const a = buildStyle({ theme: 'light', basemap, relief: false });
     const b = buildStyle({ theme: 'light', basemap, relief: false, selectedId: 'jerusalem' });
-    const f = (st, id) => st.layers.find((l) => l.id === id).filter;
-    expect(f(a, 'places-selected')).toEqual(['==', ['get', 'sel'], 1]);
-    expect(f(b, 'places-selected')).toEqual(['==', ['get', 'id'], 'jerusalem']);
-    expect(f(b, 'place-labels-sel')).toEqual(['all', ['==', ['get', 'id'], 'jerusalem'], ['!=', ['get', 'rs'], 1]]);
-    expect(JSON.stringify(f(b, 'place-labels-1'))).toContain('["!=",["get","id"],"jerusalem"]');
+    expect(JSON.stringify(b)).toBe(JSON.stringify(a));
+    expect(JSON.stringify(a)).not.toContain('jerusalem');
+    const f = (id) => a.layers.find((l) => l.id === id).filter;
+    expect(f('places-selected')).toEqual(['==', ['get', 'sel'], 1]);
+    expect(JSON.stringify(f('place-labels-sel'))).toContain('["==",["get","sel"],1]');
+    expect(JSON.stringify(f('place-labels-1'))).toContain('["==",["get","sel"],0]');
   });
 
   it('los marcadores son símbolos SDF: entran en las colisiones con los nombres', () => {

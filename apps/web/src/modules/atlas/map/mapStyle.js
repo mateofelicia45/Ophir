@@ -24,7 +24,6 @@ export function buildStyle({
   relief = false,
   extras = {},
   routeColor,
-  selectedId,
   glyphs = DEFAULT_GLYPHS,
   data = {},
 } = {}) {
@@ -32,10 +31,9 @@ export function buildStyle({
   const ex = { labels: true, cluster: false, borders: false, roads: false, modern: false, ...extras };
   const legColor = routeColor || P.r0;
   const places = data.places || fc();
-  // Con selectedId la selección no depende de que la propiedad `sel` esté al día.
-  const hasSel = selectedId !== undefined && selectedId !== null;
-  const isSel = hasSel ? ['==', get('id'), selectedId] : ['==', get('sel'), 1];
-  const notSel = hasSel ? ['!=', get('id'), selectedId] : ['==', get('sel'), 0];
+  // La selección sale de la propiedad `sel` de los datos: elegir un lugar no cambia el estilo.
+  const isSel = ['==', get('sel'), 1];
+  const notSel = ['==', get('sel'), 0];
 
   const sources = {
     land: { type: 'geojson', data: basemap.land },

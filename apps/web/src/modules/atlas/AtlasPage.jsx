@@ -317,7 +317,6 @@ export default function AtlasPage() {
               periodLegs={periodLegs}
               routeLeg={routeGeo ? routeGeo.active : null}
               routeColor={routeColor}
-              selectedId={selectedId}
               extras={extras}
               {...aids.mapProps}
               measureGeo={measure.geo}

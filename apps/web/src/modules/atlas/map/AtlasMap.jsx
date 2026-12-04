@@ -1,5 +1,5 @@
 // Mapa de estudio del atlas: envuelve MapLibre. El mapa se crea una vez; los
-// datos cambian con setData y el estilo (tema, extras, selección, color de ruta)
+// datos cambian con setData y el estilo (tema, extras, color de ruta)
 // con setStyle en modo diff, que solo aplica las diferencias.
 import { useEffect, useRef } from 'react';
 import * as maplibregl from 'maplibre-gl';
@@ -70,7 +70,6 @@ export default function AtlasMap({
   roadsGeo = EMPTY,
   measureGeo = EMPTY,
   youGeo = EMPTY,
-  selectedId,
   focusBounds = null,
   extras,
   routeColor,
@@ -95,7 +94,7 @@ export default function AtlasMap({
   // Últimos valores de props, para los listeners creados una sola vez.
   const live = useRef({});
   live.current = {
-    theme, places, territories, routeGeo, routeLeg, periodLegs, roadsGeo, measureGeo, youGeo, selectedId, extrasKey, routeColor, relief,
+    theme, places, territories, routeGeo, routeLeg, periodLegs, roadsGeo, measureGeo, youGeo, extrasKey, routeColor, relief,
     onSelectPlace, onSelectRoad, onMapClick, onView,
   };
 
@@ -135,7 +134,6 @@ export default function AtlasMap({
       relief: p.relief && !reliefFailedRef.current && navigator.onLine !== false,
       extras: JSON.parse(p.extrasKey),
       routeColor: p.routeColor,
-      selectedId: p.selectedId,
       glyphs: glyphsUrl(),
       data: {
         places: sourceData('places'),
@@ -264,7 +262,7 @@ export default function AtlasMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Estilo: tema, extras, selección, color de ruta y relieve. Los datos van
+  // Estilo: tema, extras, color de ruta y relieve (la selección va en los datos, propiedad `sel`). Los datos van
   // dentro del estilo (con los valores actuales), así que siguen ahí tras el cambio.
   useEffect(() => {
     if (firstStyle.current) {
@@ -274,7 +272,7 @@ export default function AtlasMap({
     const map = mapRef.current;
     if (map) map.setStyle(currentStyle(), { diff: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [theme, extrasKey, selectedId, routeColor, relief]);
+  }, [theme, extrasKey, routeColor, relief]);
 
   // Datos: cada cambio marca sus fuentes como pendientes y se aplica con setData
   // en cuanto la fuente existe. Si todavía no existe (estilo cargando o recién
