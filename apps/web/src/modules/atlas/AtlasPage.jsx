@@ -54,6 +54,8 @@ export default function AtlasPage() {
   const [flyTo, setFlyTo] = useState(null);
   const [fitBounds, setFitBounds] = useState(null);
   const [legendOpen, setLegendOpen] = useState(false);
+  // Hoja inferior ampliada (celular): la ficha ocupa casi toda la altura.
+  const [sheetFull, setSheetFull] = useState(false);
   const measure = useMeasure();
 
   const updateStore = useCallback((fn) => {
@@ -226,7 +228,7 @@ export default function AtlasPage() {
   }, [measuring, addPlace, db, selectPlace, narrow]);
 
   const selected = db && selectedId ? db.byId.get(selectedId) : null;
-  const cls = ['atlas-app', theme === 'dark' ? 'dark' : '', leftOpen ? 'lo' : '', rightOpen ? 'ro' : ''].filter(Boolean).join(' ');
+  const cls = ['atlas-app', theme === 'dark' ? 'dark' : '', leftOpen ? 'lo' : '', rightOpen ? 'ro' : '', rightOpen && sheetFull ? 'sf' : ''].filter(Boolean).join(' ');
 
   return (
     <div className={cls} ref={rootRef}>
@@ -306,6 +308,7 @@ export default function AtlasPage() {
               flyTo={flyTo}
               fitBounds={fitBounds}
               sheetOpen={narrow && rightOpen}
+              sheetFull={sheetFull}
             />
           </Suspense>
           <Legend open={legendOpen} onToggle={() => setLegendOpen((v) => !v)} />
@@ -356,8 +359,11 @@ export default function AtlasPage() {
             db={db}
             place={selected}
             road={aids.sheet}
+            full={sheetFull}
+            onToggleFull={() => setSheetFull((v) => !v)}
             onClose={() => {
               setSelectedId(null);
+              setSheetFull(false);
               aids.closeRoad();
               // En celular o con un solo panel, cerrar la ficha devuelve el lugar al mapa o a Explorar.
               if (narrow) openRight(false);

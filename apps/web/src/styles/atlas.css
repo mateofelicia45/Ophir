@@ -200,6 +200,9 @@ position:relative;height:100%;width:100%;display:flex;flex-direction:column;back
   .atlas-app .left{position:absolute;left:0;top:0;bottom:0;width:min(90vw,350px);box-shadow:var(--shadow);z-index:45}
   .atlas-app .right{position:absolute;left:0;right:0;bottom:0;width:auto;height:52%;border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);z-index:44}
   .atlas-app.sf .right{height:90%}
+  /* Con la hoja inferior abierta, la escala y los créditos suben por encima de ella; el zoom (arriba a la derecha) queda libre. */
+  .atlas-app.ro .maplibregl-ctrl-bottom-left,.atlas-app.ro .maplibregl-ctrl-bottom-right{bottom:52%}
+  .atlas-app.ro.sf .maplibregl-ctrl-bottom-left,.atlas-app.ro.sf .maplibregl-ctrl-bottom-right{bottom:90%}
   .atlas-app .scrim{display:block;position:absolute;inset:0;background:rgba(10,15,20,.35);border:0;z-index:44;cursor:pointer}
   .atlas-app .grab{display:flex;justify-content:center;align-items:center;height:22px;border:0;background:none;cursor:pointer;flex:none;width:100%}
   .atlas-app .grab span{width:44px;height:5px;border-radius:3px;background:var(--line)}
@@ -313,8 +316,6 @@ position:relative;height:100%;width:100%;display:flex;flex-direction:column;back
 .atlas-app .mm-view{fill:var(--accent);fill-opacity:.16;stroke:var(--accent);stroke-width:1.2}
 @media (max-width:759px){
   .atlas-app .minimap{display:none}
-  /* Con la hoja inferior abierta, la escala y los créditos suben por encima de ella; el zoom (arriba a la derecha) queda libre. */
-  .atlas-app.ro .maplibregl-ctrl-bottom-left,.atlas-app.ro .maplibregl-ctrl-bottom-right{bottom:52%}
   .atlas-app .grab{height:26px}
 }
 @media (min-width:760px){

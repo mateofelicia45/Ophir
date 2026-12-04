@@ -14,6 +14,7 @@ import rivers from '@data/atlas/basemap/rivers.json';
 import modernos from '@data/atlas/modernos.json';
 import { modernToGeoJSON } from '../core/geo.js';
 import { sliceLine, easeOut } from '../core/routes.js';
+import { capSheetInset } from './bounds.js';
 import { buildStyle, splitPins, markerImage, MARKER_IMAGE, INITIAL_VIEW, ATLAS_BOUNDS, CREDITS } from './mapStyle.js';
 
 maplibregl.setWorkerUrl(workerUrl);
@@ -28,14 +29,16 @@ const ROAD_LAYERS = ['roads', 'roads-label'];
 const DEBUG_HANDLE = import.meta.env.DEV || ['localhost', '127.0.0.1'].includes(location.hostname);
 
 // En celular el panel derecho es una hoja inferior que tapa el mapa: la cámara deja libre ese alto
-// (el real, que cambia con la variante de la hoja). En escritorio el panel es una columna y vale 0.
+// (el real, que cambia con la variante de la hoja; ver capSheetInset). En escritorio vale 0.
 function sheetInset(map) {
   const c = map.getContainer();
   const sheet = c.closest('.atlas-app')?.querySelector('.right');
   if (!sheet) return 0;
   const cs = getComputedStyle(sheet);
   if (cs.display === 'none' || cs.position !== 'absolute') return 0;
-  return Math.max(0, Math.round(c.getBoundingClientRect().bottom - sheet.getBoundingClientRect().top));
+  const box = c.getBoundingClientRect();
+  const raw = Math.max(0, Math.round(box.bottom - sheet.getBoundingClientRect().top));
+  return capSheetInset(raw, box.height);
 }
 
 // MapLibre necesita una URL absoluta con los marcadores {fontstack}/{range} sin codificar.
@@ -78,6 +81,7 @@ export default function AtlasMap({
   flyTo = null,
   fitBounds = null,
   sheetOpen = false,
+  sheetFull = false,
   className,
   style,
 }) {
@@ -324,7 +328,7 @@ export default function AtlasMap({
   // Cámara. Los efectos dependen de la identidad del objeto, no de su valor: el
   // padre pasa un objeto nuevo por cada pedido (p. ej. al volver a elegir el mismo
   // lugar después de mover el mapa) y lo conserva entre renders sin pedido nuevo.
-  // Al abrir o cerrar la hoja inferior sin otro pedido de cámara, el mapa se recentra en lo que queda libre.
+  // Al abrir, cerrar o ampliar la hoja inferior sin otro pedido de cámara, el mapa se recentra en lo que queda libre.
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -333,7 +337,7 @@ export default function AtlasMap({
     if (Math.abs(map.getPadding().bottom - bottom) > 1) {
       map.easeTo({ padding: { top: 0, left: 0, right: 0, bottom }, duration: reducedMotion() ? 0 : 300 });
     }
-  }, [sheetOpen]);
+  }, [sheetOpen, sheetFull]);
 
   useEffect(() => {
     const map = mapRef.current;
