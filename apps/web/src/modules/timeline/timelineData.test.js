@@ -29,6 +29,28 @@ describe('línea de tiempo y atlas', () => {
     expect(mapLinkFor({ year: 5 }, eras)).toBeNull();
   });
 
+  it('los eventos que caen en el borde de una era declaran su propio período', () => {
+    const esperado = {
+      'Conquista de Canaán': 'conquista',
+      'Saúl, primer rey': 'reino-unido',
+      'División del reino': 'reino-dividido',
+      'Caída de Samaria': 'asirio',
+      'Edicto de Ciro': 'retorno',
+      'Segundo Templo terminado': 'retorno',
+      'Esdras en Jerusalén': 'retorno',
+      'Nehemías reconstruye las murallas': 'retorno',
+      'Muerte y resurrección': 'jesus',
+    };
+    for (const [titulo, periodo] of Object.entries(esperado)) {
+      const ev = TIMELINE.events.find((e) => e.title === titulo);
+      expect(ev, titulo).toBeTruthy();
+      expect(mapLinkFor(ev, TIMELINE.eras), titulo).toContain(`periodo=${periodo}`);
+    }
+    const david = TIMELINE.events.find((e) => e.title === 'David reina en Jerusalén');
+    expect(mapLinkFor(david, TIMELINE.eras)).toContain('periodo=reino-unido');
+    for (const ev of TIMELINE.events) if (ev.periodo) expect(periodIds.has(ev.periodo), ev.title).toBe(true);
+  });
+
   it('los eventos bíblicos con lugar claro tienen places', () => {
     expect(TIMELINE.events.filter((e) => e.places && e.places.length).length).toBeGreaterThanOrEqual(15);
   });

@@ -5,7 +5,8 @@ export function eraOf(eras, year) {
 
 // Devuelve '/atlas?periodo=…&lugar=…' con lo que haya, o null si no hay nada para mostrar.
 export function mapLinkFor(event, eras) {
-  const periodo = (eraOf(eras, event.year) || {}).periodo || null;
+  // El evento puede traer su período: los bordes de las eras no coinciden con los del mapa.
+  const periodo = event.periodo ?? (eraOf(eras, event.year) || {}).periodo ?? null;
   const lugar = event.places && event.places.length ? event.places[0] : null;
   const q = new URLSearchParams();
   if (periodo) q.set('periodo', periodo);
