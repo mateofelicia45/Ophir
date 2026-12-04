@@ -4,6 +4,7 @@ import { norm, displayName } from './text.js';
 import { parseRef, refLabel, refToCode } from './refs.js';
 import { routesForChapter } from './filter.js';
 import { plural, typeShort } from './labels.js';
+import { roadsForRef } from './caminos.js';
 
 // Lugares de una referencia, en el orden en que aparecen. Cuenta los versículos de
 // OpenBible y, si no hay, los pasajes de la ficha que se superponen con la referencia.
@@ -32,7 +33,8 @@ const verseList = (codes) => {
   return vv ? 'v. ' + vv + (codes.length > 6 ? '…' : '') : 'según la ficha del lugar';
 };
 
-export function passageFocus(db, ref) {
+// `roads`: caminos antiguos (opcional); los que citan el pasaje salen como `roadIds`.
+export function passageFocus(db, ref, roads = []) {
   const items = placesForRef(db, ref);
   const per = db.chapterPeriods.get(ref.b * 1000 + ref.c1);
   const period = per && per.length ? per[0] : '';
@@ -46,6 +48,7 @@ export function passageFocus(db, ref) {
     chapter: { b: ref.b, c: ref.c1 },
     period,
     routeIds: routes.map((r) => r.id),
+    roadIds: roadsForRef(roads, ref).map((r) => r.id),
     placeIds: new Set(items.map((it) => it.place.id)),
     items: items.map((it, i) => ({ id: it.place.id, no: String(i + 1), name: displayName(it.place.name), sub: verseList(it.verses) })),
   };

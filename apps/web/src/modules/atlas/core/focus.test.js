@@ -3,6 +3,7 @@ import places from '@data/atlas/places.json';
 import fichas from '@data/atlas/fichas.json';
 import historia from '@data/atlas/historia.json';
 import nombresEs from '@data/atlas/nombres-es.json';
+import caminos from '@data/atlas/caminos.json';
 import { buildAtlasDb } from './db.js';
 import { parseRef } from './refs.js';
 import { passageFocus, personFocus, routeFocus, cameraFor, periodBounds, placesForRef } from './focus.js';
@@ -51,5 +52,16 @@ describe('cameraFor y periodBounds', () => {
   it('un período con territorios tiene encuadre', () => {
     const b = periodBounds(db, 'pablo');
     expect(b[0][0]).toBeLessThan(b[1][0]);
+  });
+});
+
+describe('caminos en el foco de un pasaje (m2)', () => {
+  it('Juan 4 ofrece el camino que cita Juan 4:3-6 y Lucas 17 el del Jordán', () => {
+    expect(passageFocus(db, parseRef('Juan 4'), caminos.caminos).roadIds).toEqual(['galilea-judea-samaria']);
+    expect(passageFocus(db, parseRef('Lucas 17'), caminos.caminos).roadIds).toEqual(['galilea-judea-jordan']);
+  });
+  it('un capítulo sin caminos no ofrece ninguno y sin lista tampoco', () => {
+    expect(passageFocus(db, parseRef('Rut 1'), caminos.caminos).roadIds).toEqual([]);
+    expect(passageFocus(db, parseRef('Juan 4')).roadIds).toEqual([]);
   });
 });

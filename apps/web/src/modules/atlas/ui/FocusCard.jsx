@@ -1,9 +1,11 @@
 // Cartel del foco actual (pasaje, personaje o recorrido), arriba a la izquierda del mapa.
 import { IconClose } from './icons.jsx';
+import { ROADS } from './useRoads.js';
 
-export default function FocusCard({ focus, db, periodId, onClose, onSelect, onPeriod, onRoute, onReadPassage }) {
+export default function FocusCard({ focus, db, periodId, onClose, onSelect, onPeriod, onRoute, onRoad, onReadPassage }) {
   const period = focus.period && db.periodById[focus.period];
   const routes = (focus.routeIds || []).map((id) => db.routes.find((r) => r.id === id)).filter(Boolean);
+  const roads = (focus.roadIds || []).map((id) => ROADS.find((r) => r.id === id)).filter(Boolean);
   // Un pasaje se titula «Lugares de Juan 4 (n)».
   const title = focus.kind === 'Pasaje' ? `Lugares de ${focus.title} (${focus.items.length})` : focus.title;
   return (
@@ -21,13 +23,16 @@ export default function FocusCard({ focus, db, periodId, onClose, onSelect, onPe
         {focus.ref && (
           <button type="button" className="link flink" onClick={() => onReadPassage(focus.ref)}>Leer el pasaje en el Lector</button>
         )}
-        {(period && periodId !== focus.period) || routes.length > 0 ? (
+        {(period && periodId !== focus.period) || routes.length > 0 || roads.length > 0 ? (
           <div className="chips">
             {period && periodId !== focus.period && (
               <button type="button" className="chip" onClick={() => onPeriod(focus.period)}>Mostrar capa: {period.nombre}</button>
             )}
             {focus.kind === 'Pasaje' && routes.map((r) => (
-              <button type="button" key={r.id} className="chip" onClick={() => onRoute(r.id)}>{r.name}</button>
+              <button type="button" key={r.id} className="chip" onClick={() => onRoute(r.id)}>Recorrido: {r.name}</button>
+            ))}
+            {focus.kind === 'Pasaje' && roads.map((r) => (
+              <button type="button" key={r.id} className="chip" onClick={() => onRoad(r.id)}>Camino: {r.nombre}</button>
             ))}
           </div>
         ) : null}

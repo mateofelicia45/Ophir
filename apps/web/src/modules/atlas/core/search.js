@@ -48,7 +48,7 @@ function scorePlace(e, nq) {
   return s;
 }
 
-export function searchAtlas(db, q, limit = 12) {
+export function searchAtlas(db, q, limit = 12, roads = []) {
   const nq = norm(q);
   if (!nq) return [];
   const head = [];
@@ -69,6 +69,7 @@ export function searchAtlas(db, q, limit = 12) {
   const people = [];
   const routes = [];
   const periods = [];
+  const caminos = [];
   if (nq.length >= 2) {
     [...db.people.entries()]
       .filter(([key]) => wordStart(key, nq))
@@ -77,6 +78,10 @@ export function searchAtlas(db, q, limit = 12) {
         kind: 'Personaje', label: e.name, sub: plural(e.placeIds.size, 'lugar', 'lugares'),
         action: { type: 'person', id: e.name },
       }));
+    roads.filter((r) => wordStart(norm(r.nombre), nq)).slice(0, 2).forEach((r) => caminos.push({
+      kind: 'Camino', label: r.nombre, sub: 'Camino antiguo',
+      action: { type: 'road', id: r.id },
+    }));
     db.routes.filter((r) => wordStart(norm(r.name), nq)).slice(0, 3).forEach((r) => routes.push({
       kind: 'Recorrido', label: r.name, sub: plural(r.stops.length, 'parada', 'paradas'),
       action: { type: 'route', id: r.id },
@@ -105,5 +110,5 @@ export function searchAtlas(db, q, limit = 12) {
   const top = scored.slice(0, 12);
   const strong = top.filter((x) => x.base >= 520).map(toItem);
   const weak = top.filter((x) => x.base < 520).map(toItem);
-  return [...head, ...strong, ...people, ...routes, ...periods, ...weak].slice(0, Math.max(limit, 0) || 12);
+  return [...head, ...strong, ...people, ...caminos, ...routes, ...periods, ...weak].slice(0, Math.max(limit, 0) || 12);
 }

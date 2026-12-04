@@ -11,6 +11,7 @@ export function useMapAids({ extras, placeId, setPlaceId, openRight, setFitBound
     mini: extraOn(extras, 'minimap'),
     orient,
     closeRoad: roads.close,
+    pickRoad: roads.pick,
     sheet: roads.road ? { ...roads, onCompare: roads.compare, onStopCompare: roads.stopCompare, onPick: roads.pick } : null,
     mapProps: { roadsGeo: roads.geo, onSelectRoad: roads.pick, youGeo: orient.youGeo, onView: orient.onView },
   };

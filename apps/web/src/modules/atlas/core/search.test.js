@@ -3,6 +3,7 @@ import places from '@data/atlas/places.json';
 import fichas from '@data/atlas/fichas.json';
 import historia from '@data/atlas/historia.json';
 import nombresEs from '@data/atlas/nombres-es.json';
+import caminos from '@data/atlas/caminos.json';
 import { buildAtlasDb } from './db.js';
 import { searchAtlas } from './search.js';
 import { placesForChapter } from './filter.js';
@@ -71,6 +72,11 @@ describe('searchAtlas', () => {
     expect(r.findIndex((x) => x.kind === 'Lugar')).toBeLessThan(r.findIndex((x) => x.kind === 'Recorrido') >>> 0);
   });
 
+  it('los caminos antiguos se buscan por nombre', () => {
+    const r = searchAtlas(db, 'cresta', 14, caminos.caminos).find((x) => x.kind === 'Camino');
+    expect(r).toMatchObject({ label: 'Camino de la cresta (de los patriarcas)', action: { type: 'road', id: 'camino-cresta' } });
+    expect(searchAtlas(db, 'cresta').some((x) => x.kind === 'Camino')).toBe(false);
+  });
   it('consulta vacía no devuelve nada', () => {
     expect(searchAtlas(db, '  ')).toEqual([]);
   });

@@ -19,6 +19,7 @@ import MeasureCard from './ui/MeasureCard.jsx';
 import { useMeasure } from './ui/useMeasure.js';
 import { useLayers } from './ui/useLayers.js';
 import { hiddenTypes, territoryPeriods } from './ui/layers.js';
+import { ROADS } from './ui/useRoads.js';
 import { useMapAids } from './ui/useMapAids.js';
 import MapOverlays from './ui/MapOverlays.jsx';
 import { useRouteStepper } from './ui/useRouteStepper.js';
@@ -68,6 +69,11 @@ export default function AtlasPage() {
   const theme = store.theme;
   const layerActions = useLayers(updateStore);
 
+  const extras = store.extras;
+  const aids = useMapAids({ extras, placeId: selectedId, setPlaceId: setSelectedId, openRight, setFitBounds, setFlyTo });
+  const { onExtra } = layerActions;
+  const { pickRoad } = aids;
+
   // ---- Acciones ----
   // Encuadre de un foco: deja libre a la izquierda el cartel del foco, según el
   // ancho real que tendrá el mapa.
@@ -112,7 +118,7 @@ export default function AtlasPage() {
   }, [db, frame, narrow, selectedId, leftOpen, rightOpen, openLeft, openRight, mapWidth]);
 
   const focusPassage = useCallback((ref) => {
-    if (db && ref) applyFocus(passageFocus(db, ref));
+    if (db && ref) applyFocus(passageFocus(db, ref, ROADS));
   }, [db, applyFocus]);
 
   const focusRoute = useCallback((id) => {
@@ -123,6 +129,12 @@ export default function AtlasPage() {
     applyFocus(f);
   }, [db, applyFocus]);
 
+  // Abre un camino antiguo: enciende la capa de caminos si estaba apagada.
+  const openRoad = useCallback((id) => {
+    onExtra('roads', true);
+    pickRoad(id);
+  }, [onExtra, pickRoad]);
+
   const runAction = useCallback((a) => {
     if (!a || !db) return;
     switch (a.type) {
@@ -131,6 +143,7 @@ export default function AtlasPage() {
       case 'person': applyFocus(personFocus(db, a.id)); break;
       case 'period': choosePeriod(a.id); break;
       case 'route': focusRoute(a.id); break;
+      case 'road': openRoad(a.id); break;
       case 'book':
         setFilters((f) => ({ ...f, book: String(a.id) }));
         setTab('explorar');
@@ -138,7 +151,7 @@ export default function AtlasPage() {
         break;
       default: break;
     }
-  }, [db, selectPlace, focusPassage, applyFocus, choosePeriod, focusRoute, openLeft]);
+  }, [db, selectPlace, focusPassage, applyFocus, choosePeriod, focusRoute, openLeft, openRoad]);
 
   const clearFocus = useCallback(() => {
     setFocus(null);
@@ -222,8 +235,6 @@ export default function AtlasPage() {
   const stepper = useRouteStepper({ db, route, setFlyTo });
   const routeGeo = stepper.geo || undefined;
   const routeColor = route ? (PALETTES[theme] || PALETTES.light)['r' + route.colorIndex] : undefined;
-  const extras = store.extras;
-  const aids = useMapAids({ extras, placeId: selectedId, setPlaceId: setSelectedId, openRight, setFitBounds, setFlyTo });
 
   // En modo Medir un lugar se suma a la medición en vez de abrir la ficha.
   const { on: measuring, addPlace, addPoint } = measure;
@@ -344,6 +355,7 @@ export default function AtlasPage() {
               onSelect={(id) => selectPlace(id)}
               onPeriod={(id) => choosePeriod(id, false)}
               onRoute={focusRoute}
+              onRoad={openRoad}
               onReadPassage={readPassage}
             />
           )}

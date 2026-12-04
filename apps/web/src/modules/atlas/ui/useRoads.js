@@ -4,7 +4,7 @@ import caminos from '@data/atlas/caminos.json';
 import { roadsToGeoJSON } from '../core/geo.js';
 import { roadList, roadBounds, relatedRoad } from '../core/caminos.js';
 
-const ROADS = roadList(caminos);
+export const ROADS = roadList(caminos);
 
 export function useRoads({ on, placeId, setPlaceId, openRight, setFitBounds }) {
   const [roadId, setRoadId] = useState(null);

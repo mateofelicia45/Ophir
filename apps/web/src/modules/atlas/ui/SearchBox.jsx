@@ -2,6 +2,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { searchAtlas } from '../core/search.js';
 import { displayName } from '../core/text.js';
+import { ROADS } from './useRoads.js';
 import { IconSearch } from './icons.jsx';
 
 export default function SearchBox({ db, onAction }) {
@@ -12,7 +13,7 @@ export default function SearchBox({ db, onAction }) {
   const listRef = useRef(null);
   const id = useId();
 
-  const results = useMemo(() => (db && q.trim() ? searchAtlas(db, q, 14) : []), [db, q]);
+  const results = useMemo(() => (db && q.trim() ? searchAtlas(db, q, 14, ROADS) : []), [db, q]);
   const show = open && q.trim().length > 0;
   const active = Math.min(idx, Math.max(results.length - 1, 0));
 

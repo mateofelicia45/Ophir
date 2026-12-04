@@ -1,5 +1,6 @@
 // Caminos antiguos: lectura de los datos y cifras de cada camino. Capa pura.
 import { measure } from './geo.js';
+import { parseRef, refToCode } from './refs.js';
 
 export const WALK_KM_PER_DAY = 30;
 
@@ -23,3 +24,14 @@ export const relatedRoad = (roads, road) => (road && road.relacion ? roads.find(
 
 export const fmtDays = (d) => (d === 1 ? '1 día' : d + ' días');
 export const fmtKm = (km) => String(km).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' km';
+
+// Caminos cuyas citas (road.refs) caen en el capítulo o pasaje dado.
+export function roadsForRef(roads, ref) {
+  if (!ref) return [];
+  const lo = refToCode(ref.b, ref.c1, ref.v1);
+  const hi = refToCode(ref.b, ref.c2, ref.v2);
+  return roads.filter((r) => (r.refs || []).some((s) => {
+    const g = parseRef(s);
+    return g && g.b === ref.b && refToCode(g.b, g.c1, g.v1) <= hi && refToCode(g.b, g.c2, g.v2) >= lo;
+  }));
+}
