@@ -5,7 +5,7 @@ import { FONTS, PALETTES } from './palettes.js';
 import { fc, get, PIN_TYPES } from './layers/shared.js';
 import { layerGroup } from './layers/groups.js';
 import { baseLayers, riverLabelLayers, seaMask } from './layers/base.js';
-import { territoryLayers, territoryLabelLayers } from './layers/territories.js';
+import { territoryLayers, territoryLabelLayers, outlineLayers } from './layers/territories.js';
 import { roadLayers, roadLabelLayers } from './layers/roads.js';
 import { periodLegLayers, routeLegLayers, routeStopLayers } from './layers/routes.js';
 import { measureLayers } from './layers/measure.js';
@@ -47,6 +47,7 @@ export function buildStyle({
     'route-legs': { type: 'geojson', data: data.legs || fc() },
     'route-stops': { type: 'geojson', data: data.stops || fc() },
     'route-anim': { type: 'geojson', data: data.anim || fc() },
+    'place-outline': { type: 'geojson', data: data.outline || fc() },
     'period-legs': { type: 'geojson', data: data.periodLegs || fc() },
     places: { type: 'geojson', data: places },
     pins: ex.cluster
@@ -62,6 +63,7 @@ export function buildStyle({
   const layers = [
     ...baseLayers(P, { theme, relief, borders: ex.borders }),
     ...territoryLayers(P),
+    ...outlineLayers(P),
     ...roadLayers(P, ex.roads),
     ...periodLegLayers(P),
     ...routeLegLayers(legColor),

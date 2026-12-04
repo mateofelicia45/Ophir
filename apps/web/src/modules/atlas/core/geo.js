@@ -87,6 +87,21 @@ export function periodRoutesToGeoJSON(db, periodIds, { activeId = null } = {}) {
   return fc(features);
 }
 
+// Contorno del lugar elegido, si OpenBible le da polígono (regiones y territorios).
+export function placeOutlineToGeoJSON(place) {
+  const rings = ((place && place.polys) || []).map((g) => g.c).filter((c) => c && c.length >= 3).map(closeRing);
+  return fc(rings.map((r) => ({ type: 'Feature', properties: { id: place.id }, geometry: { type: 'Polygon', coordinates: [r] } })));
+}
+
+// Encuadre del contorno ([[oeste, sur], [este, norte]]) o null.
+export function placeOutlineBounds(place) {
+  let b = null;
+  ((place && place.polys) || []).forEach((g) => (g.c || []).forEach(([lon, lat]) => {
+    b = b ? [[Math.min(b[0][0], lon), Math.min(b[0][1], lat)], [Math.max(b[1][0], lon), Math.max(b[1][1], lat)]] : [[lon, lat], [lon, lat]];
+  }));
+  return b;
+}
+
 const closeRing = (r) => {
   if (!r.length) return r;
   const a = r[0];

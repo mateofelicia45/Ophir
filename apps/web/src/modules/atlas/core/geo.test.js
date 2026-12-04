@@ -5,7 +5,7 @@ import historia from '@data/atlas/historia.json';
 import nombresEs from '@data/atlas/nombres-es.json';
 import { buildAtlasDb } from './db.js';
 import {
-  placesToGeoJSON, routeToGeoJSON, periodRoutesToGeoJSON, territoriesToGeoJSON, roadsToGeoJSON, modernToGeoJSON, haversineKm, measure, measureToGeoJSON,
+  placesToGeoJSON, routeToGeoJSON, periodRoutesToGeoJSON, placeOutlineToGeoJSON, placeOutlineBounds, territoriesToGeoJSON, roadsToGeoJSON, modernToGeoJSON, haversineKm, measure, measureToGeoJSON,
 } from './geo.js';
 
 const db = buildAtlasDb({ places, fichas, historia, nombresEs });
@@ -182,5 +182,23 @@ describe('periodRoutesToGeoJSON', () => {
     const f = placesToGeoJSON(db.places, { routeIds: new Set([loser.id]) }).features;
     const lbl = (ob) => f.find((x) => x.properties.id === db.byOb.get(ob).id).properties.lbl;
     expect(lbl('Beersheba 1')).toBe(0);
+  });
+});
+
+describe('contorno del lugar elegido', () => {
+  it('Samaria (región) tiene un polígono cerrado y un encuadre', () => {
+    const p = db.byOb.get('Samaria 2');
+    const g = placeOutlineToGeoJSON(p);
+    expect(g.features).toHaveLength(1);
+    const ring = g.features[0].geometry.coordinates[0];
+    expect(ring[0]).toEqual(ring[ring.length - 1]);
+    const [[w, s], [e, n]] = placeOutlineBounds(p);
+    expect(w).toBeLessThan(e);
+    expect(s).toBeLessThan(n);
+  });
+  it('un lugar sin polígono no dibuja contorno', () => {
+    expect(placeOutlineToGeoJSON(db.byOb.get('Jerusalem')).features).toEqual([]);
+    expect(placeOutlineBounds(db.byOb.get('Jerusalem'))).toBeNull();
+    expect(placeOutlineToGeoJSON(null).features).toEqual([]);
   });
 });

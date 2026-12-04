@@ -8,7 +8,7 @@ import { buildStyle, PALETTES, ATLAS_BOUNDS, INITIAL_VIEW, CREDITS, layerGroup, 
 
 const basemap = { land, borders, lakes, rivers };
 const ORDER = [
-  'sea', 'hillshade', 'land', 'lakes', 'rivers', 'borders', 'territories-fill', 'territories-line',
+  'sea', 'hillshade', 'land', 'lakes', 'rivers', 'borders', 'territories-fill', 'territories-line', 'place-outline',
   'roads', 'period-legs', 'route-legs', 'places-cluster', 'modern', 'places-circle', 'place-labels', 'places-major', 'place-labels-top', 'route-stops', 'measure', 'you',
 ];
 const ids = (st) => st.layers.map((l) => l.id);
@@ -123,6 +123,14 @@ describe('buildStyle', () => {
     expect(JSON.stringify(by('period-legs-texto').paint['line-opacity'])).toContain('dim');
     expect(layerGroup('period-legs-aprox')).toBe('period-legs');
     expect(ids(st).indexOf('period-legs-texto')).toBeLessThan(ids(st).indexOf('route-legs-texto'));
+  });
+
+  it('el contorno del lugar elegido va punteado y sobre los territorios', () => {
+    const st = buildStyle({ theme: 'dark', basemap, relief: false });
+    expect(st.sources['place-outline'].type).toBe('geojson');
+    expect(st.layers.find((l) => l.id === 'place-outline-line').paint['line-dasharray']).toBeDefined();
+    expect(layerGroup('place-outline-fill')).toBe('place-outline');
+    expect(ids(st).indexOf('place-outline-line')).toBeGreaterThan(ids(st).indexOf('territories-line'));
   });
 
   it('los caminos antiguos y las fronteras también son punteados', () => {

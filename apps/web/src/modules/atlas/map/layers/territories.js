@@ -36,3 +36,18 @@ export function territoryLabelLayers(P, labelsOn) {
     },
   ];
 }
+
+// Contorno del lugar elegido (región o territorio con polígono de OpenBible): siempre punteado.
+export function outlineLayers(P) {
+  return [
+    {
+      id: 'place-outline-fill', type: 'fill', source: 'place-outline',
+      paint: { 'fill-color': P.clay, 'fill-opacity': 0.08 },
+    },
+    {
+      id: 'place-outline-line', type: 'line', source: 'place-outline',
+      layout: { 'line-join': 'round' },
+      paint: { 'line-color': P.clay, 'line-opacity': 0.95, 'line-width': 2, 'line-dasharray': [4, 2.5] },
+    },
+  ];
+}

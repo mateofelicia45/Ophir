@@ -25,7 +25,7 @@ import MapOverlays from './ui/MapOverlays.jsx';
 import { useRouteStepper } from './ui/useRouteStepper.js';
 import { EMPTY_FILTERS } from './ui/filters.js';
 import { filterPlaces } from './core/filter.js';
-import { placesToGeoJSON, territoriesToGeoJSON, periodRoutesToGeoJSON } from './core/geo.js';
+import { placesToGeoJSON, territoriesToGeoJSON, periodRoutesToGeoJSON, placeOutlineToGeoJSON, placeOutlineBounds } from './core/geo.js';
 import { parseAtlasParams, toAtlasSearch } from './core/urlState.js';
 import { loadStore, saveStore } from './core/store.js';
 import { pushHistory } from './core/lists.js';
@@ -94,7 +94,10 @@ export default function AtlasPage() {
     openRight(true);
     updateStore((s) => pushHistory(s, id));
     // Un lugar sin coordenadas se elige igual, pero no se vuela a 0,0.
-    if (fly && p.hasPos) setFlyTo({ lon: p.lon, lat: p.lat });
+    // Una región con polígono se encuadra entera; el resto, a su punto.
+    const box = placeOutlineBounds(p);
+    if (fly && box) setFitBounds({ bounds: box, padding: 60 });
+    else if (fly && p.hasPos) setFlyTo({ lon: p.lon, lat: p.lat });
   }, [db, openRight, updateStore]);
 
   const choosePeriod = useCallback((id, fit = true) => {
@@ -244,6 +247,7 @@ export default function AtlasPage() {
   }, [measuring, addPlace, db, selectPlace, narrow]);
 
   const selected = db && selectedId ? db.byId.get(selectedId) : null;
+  const outlineGeo = useMemo(() => placeOutlineToGeoJSON(selected), [selected]);
   const cls = ['atlas-app', theme === 'dark' ? 'dark' : '', leftOpen ? 'lo' : '', rightOpen ? 'ro' : '', rightOpen && sheetFull ? 'sf' : ''].filter(Boolean).join(' ');
 
   return (
@@ -315,6 +319,7 @@ export default function AtlasPage() {
               territories={territoriesGeo}
               routeGeo={routeGeo}
               periodLegs={periodLegs}
+              outlineGeo={outlineGeo}
               routeLeg={routeGeo ? routeGeo.active : null}
               routeColor={routeColor}
               extras={extras}

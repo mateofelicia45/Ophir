@@ -67,6 +67,7 @@ export default function AtlasMap({
   routeGeo,
   routeLeg = null,
   periodLegs = EMPTY,
+  outlineGeo = EMPTY,
   roadsGeo = EMPTY,
   measureGeo = EMPTY,
   youGeo = EMPTY,
@@ -94,7 +95,7 @@ export default function AtlasMap({
   // Últimos valores de props, para los listeners creados una sola vez.
   const live = useRef({});
   live.current = {
-    theme, places, territories, routeGeo, routeLeg, periodLegs, roadsGeo, measureGeo, youGeo, extrasKey, routeColor, relief,
+    theme, places, territories, routeGeo, routeLeg, periodLegs, outlineGeo, roadsGeo, measureGeo, youGeo, extrasKey, routeColor, relief,
     onSelectPlace, onSelectRoad, onMapClick, onView,
   };
 
@@ -107,6 +108,7 @@ export default function AtlasMap({
       case 'territories': return p.territories || EMPTY;
       case 'roads': return p.roadsGeo || EMPTY;
       case 'route-legs': return (p.routeGeo && p.routeGeo.legs) || EMPTY;
+      case 'place-outline': return p.outlineGeo || EMPTY;
       case 'period-legs': return p.periodLegs || EMPTY;
       case 'route-anim': return p.routeLeg ? { type: 'FeatureCollection', features: [p.routeLeg] } : EMPTY;
       case 'route-stops': return (p.routeGeo && p.routeGeo.stops) || EMPTY;
@@ -143,6 +145,7 @@ export default function AtlasMap({
         stops: sourceData('route-stops'),
         anim: sourceData('route-anim'),
         periodLegs: sourceData('period-legs'),
+        outline: sourceData('place-outline'),
         measure: sourceData('measure'),
         modern: sourceData('modern'),
         you: sourceData('you'),
@@ -290,6 +293,7 @@ export default function AtlasMap({
   useEffect(() => markDirty('roads'), [roadsGeo]);
   useEffect(() => markDirty('route-legs', 'route-stops'), [routeGeo]);
   useEffect(() => markDirty('period-legs'), [periodLegs]);
+  useEffect(() => markDirty('place-outline'), [outlineGeo]);
   /* eslint-enable react-hooks/exhaustive-deps */
 
   // Tramo activo del recorrido: se dibuja recortando su geometría por frames
