@@ -6,3 +6,4 @@ export const ATLAS_BOUNDS = [[-12, 10], [65, 48]];
 export const CREDITS = 'OpenBible.info (CC BY 4.0) · Natural Earth · © colaboradores de OpenStreetMap (ODbL)';
 export const RELIEF_TILES = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
 export const DEFAULT_GLYPHS = '/glyphs/{fontstack}/{range}.pbf';
+export const RELIEF_CREDIT = 'Relieve: Mapzen y Terrain Tiles (AWS)';

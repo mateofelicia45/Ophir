@@ -164,7 +164,6 @@ export default function AtlasMap({
     map.addControl(new maplibregl.ScaleControl({ unit: 'metric', maxWidth: 120 }), 'bottom-left');
     map.addControl(new maplibregl.AttributionControl({ compact: false, customAttribution: CREDITS }), 'bottom-right');
 
-    // El disco de los marcadores se genera aquí y se vuelve a dar si un cambio de estilo lo pide.
     // El disco de los marcadores se registra en cuanto existe el estilo (y otra vez si
     // un setStyle lo pierde), antes de que se procesen las teselas de 'pins'.
     const addMarker = () => {

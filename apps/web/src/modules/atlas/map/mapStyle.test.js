@@ -72,6 +72,11 @@ describe('buildStyle', () => {
     expect(mask.geometry.coordinates.length).toBe(1 + nLand);
   });
 
+  it('la fuente de relieve declara su crédito y sin relieve no hay crédito de relieve', () => {
+    expect(buildStyle({ basemap, relief: true }).sources.relief.attribution).toMatch(/Relieve/);
+    expect(JSON.stringify(buildStyle({ basemap, relief: false }))).not.toMatch(/Relieve/);
+  });
+
   it('con relief:false no existe hillshade ni la fuente de relieve', () => {
     const st = buildStyle({ theme: 'dark', basemap, relief: false });
     expect(st.layers.some((l) => l.type === 'hillshade' || l.id === 'hillshade')).toBe(false);

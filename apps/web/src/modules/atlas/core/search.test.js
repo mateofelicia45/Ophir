@@ -5,6 +5,8 @@ import historia from '@data/atlas/historia.json';
 import { buildAtlasDb } from './db.js';
 import { searchAtlas } from './search.js';
 import { placesForChapter } from './filter.js';
+import { placesForRef } from './focus.js';
+import { plural } from './labels.js';
 
 const db = buildAtlasDb({ places, fichas, historia });
 
@@ -25,6 +27,13 @@ describe('searchAtlas', () => {
     const r = searchAtlas(db, 'Pablo');
     expect(r.some((x) => x.kind === 'Personaje')).toBe(true);
     expect(r.some((x) => x.kind === 'Recorrido' && x.action.id === 'pablo2')).toBe(true);
+  });
+  it('el conteo de un pasaje coincide con el del banner (placesForRef)', () => {
+    for (const q of ['Éxodo 14', 'Hechos 27', '2 Samuel 5']) {
+      const r = searchAtlas(db, q)[0];
+      expect(r.sub).toBe(plural(placesForRef(db, r.action.ref).length, 'lugar', 'lugares'));
+    }
+    expect(searchAtlas(db, 'Hechos 27')[0].sub).toBe('21 lugares');
   });
   it('consulta vacía no devuelve nada', () => {
     expect(searchAtlas(db, '  ')).toEqual([]);

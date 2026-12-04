@@ -1,6 +1,6 @@
 // Estilo MapLibre del atlas. Capa pura: arma la StyleSpecification a partir del
 // mapa base local y de los colores del prototipo. Sin React ni MapLibre.
-import { ATLAS_BOUNDS, INITIAL_VIEW, CREDITS, RELIEF_TILES, DEFAULT_GLYPHS } from './bounds.js';
+import { ATLAS_BOUNDS, INITIAL_VIEW, CREDITS, RELIEF_TILES, RELIEF_CREDIT, DEFAULT_GLYPHS } from './bounds.js';
 import { FONTS, PALETTES } from './palettes.js';
 import { fc, get, PIN_TYPES } from './layers/shared.js';
 import { layerGroup } from './layers/groups.js';
@@ -14,7 +14,7 @@ import { youLayers } from './layers/you.js';
 import { splitPins, clusterLayers, placeLayers, markerImage, MARKER_IMAGE, HALO_MAX } from './layers/places.js';
 
 export {
-  ATLAS_BOUNDS, INITIAL_VIEW, CREDITS, RELIEF_TILES, DEFAULT_GLYPHS,
+  ATLAS_BOUNDS, INITIAL_VIEW, CREDITS, RELIEF_TILES, RELIEF_CREDIT, DEFAULT_GLYPHS,
   FONTS, PALETTES, PIN_TYPES, layerGroup, seaMask, splitPins, markerImage, MARKER_IMAGE, HALO_MAX,
 };
 
@@ -56,7 +56,7 @@ export function buildStyle({
     measure: { type: 'geojson', data: data.measure || fc() },
   };
   if (relief) {
-    sources.relief = { type: 'raster-dem', tiles: [RELIEF_TILES], encoding: 'terrarium', tileSize: 256, maxzoom: 12 };
+    sources.relief = { type: 'raster-dem', tiles: [RELIEF_TILES], encoding: 'terrarium', tileSize: 256, maxzoom: 12, attribution: RELIEF_CREDIT };
     sources['sea-mask'] = { type: 'geojson', data: seaMask(basemap.land) };
   }
 

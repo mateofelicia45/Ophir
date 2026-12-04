@@ -44,7 +44,7 @@ const ROADS = [
     id: 'camino-cresta',
     nombre: 'Camino de la cresta (de los patriarcas)',
     periodos: ['patriarcas', 'conquista', 'reino-unido'],
-    nota: 'El eje norte-sur de la montaña central, sobre la línea divisoria de aguas: evita los valles y las zonas anegadas. Une Beerseba, Hebrón, Belén, Jerusalén, Betel, Silo y Siquem. Génesis 12:6-8 sitúa a Abram en Siquem y Betel, y Jueces 21:19 menciona «el camino que sube de Betel a Siquem».',
+    nota: 'El eje norte-sur de la montaña central, sobre la línea divisoria de aguas: evita los valles y las zonas anegadas. Une Beerseba, Hebrón, Belén, Jerusalén, Betel, Silo y Siquem, y desde Siquem sigue hasta Dotán, donde Génesis 37:17 encuentra a José buscando a sus hermanos. Génesis 12:6-8 sitúa a Abram en Siquem y Betel, y Jueces 21:19 menciona «el camino que sube de Betel a Siquem».',
     refs: ['Génesis 12:6-8', 'Génesis 13:18', 'Génesis 37:17', 'Jueces 21:19'],
     pasos: [
       'beersheba-1', 'hebron', 'bethlehem-1', 'jerusalem', 'gibeah-1', 'ramah-1', 'bethel-1', 'shiloh', 'shechem', 'dothan',

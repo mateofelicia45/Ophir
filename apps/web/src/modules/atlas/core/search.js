@@ -1,13 +1,9 @@
 import { norm } from './text.js';
-import { parseRef, refLabel, refToCode } from './refs.js';
+import { parseRef, refLabel } from './refs.js';
+import { placesForRef } from './focus.js';
 
 const plural = (n, s, p) => n + ' ' + (n === 1 ? s : p);
 
-function passageCount(db, r) {
-  const lo = refToCode(r.b, r.c1, r.v1);
-  const hi = refToCode(r.b, r.c2, r.v2);
-  return db.places.filter((p) => p.refs.some((x) => x >= lo && x <= hi)).length;
-}
 
 function wordStart(hay, nq) {
   return (' ' + hay).indexOf(' ' + nq) >= 0;
@@ -22,7 +18,7 @@ export function searchAtlas(db, q, limit = 12) {
     out.push({
       kind: 'Pasaje',
       label: refLabel(ref),
-      sub: plural(passageCount(db, ref), 'lugar', 'lugares'),
+      sub: plural(placesForRef(db, ref).length, 'lugar', 'lugares'),
       action: { type: 'passage', ref },
     });
   }
