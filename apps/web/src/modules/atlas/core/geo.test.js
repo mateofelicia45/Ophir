@@ -5,7 +5,7 @@ import historia from '@data/atlas/historia.json';
 import nombresEs from '@data/atlas/nombres-es.json';
 import { buildAtlasDb } from './db.js';
 import {
-  placesToGeoJSON, routeToGeoJSON, territoriesToGeoJSON, roadsToGeoJSON, modernToGeoJSON, haversineKm, measure, measureToGeoJSON,
+  placesToGeoJSON, routeToGeoJSON, periodRoutesToGeoJSON, territoriesToGeoJSON, roadsToGeoJSON, modernToGeoJSON, haversineKm, measure, measureToGeoJSON,
 } from './geo.js';
 
 const db = buildAtlasDb({ places, fichas, historia, nombresEs });
@@ -150,5 +150,37 @@ describe('placesToGeoJSON: etiqueta única por nombre y punto', () => {
     expect(lbl('Beersheba 1')).toBe(1);
     expect(lbl('Beersheba 2')).toBe(0);
     expect(lbl('Jerusalem')).toBe(1);
+  });
+});
+
+describe('periodRoutesToGeoJSON', () => {
+  it('?periodo=pablo dibuja los tramos de sus recorridos con color, tipo de tramo y sin tenue', () => {
+    const g = periodRoutesToGeoJSON(db, new Set(['pablo']));
+    const rutas = db.routes.filter((r) => r.periodId === 'pablo');
+    expect(rutas.length).toBeGreaterThan(0);
+    expect(g.features.length).toBeGreaterThan(rutas.length);
+    const ids = new Set(g.features.map((f) => f.properties.rid));
+    rutas.forEach((r) => expect(ids.has(r.id), r.id).toBe(true));
+    g.features.forEach((f) => {
+      expect(f.geometry.type).toBe('LineString');
+      expect(['inicio', 'texto', 'aprox', 'hipotetico']).toContain(f.properties.leg);
+      expect(f.properties.dim).toBe(0);
+      expect(f.properties.ci).toBeGreaterThanOrEqual(0);
+    });
+  });
+  it('con un recorrido abierto los demás se atenúan y el abierto no se repite', () => {
+    const g = periodRoutesToGeoJSON(db, new Set(['pablo']), { activeId: 'pablo2' });
+    expect(g.features.some((f) => f.properties.rid === 'pablo2')).toBe(false);
+    expect(g.features.length).toBeGreaterThan(0);
+    g.features.forEach((f) => expect(f.properties.dim).toBe(1));
+  });
+  it('sin períodos no hay tramos', () => {
+    expect(periodRoutesToGeoJSON(db, new Set()).features).toEqual([]);
+  });
+  it('si el homónimo es parada del recorrido, el gemelo del mismo punto tampoco dibuja etiqueta', () => {
+    const loser = db.byOb.get('Beersheba 2');
+    const f = placesToGeoJSON(db.places, { routeIds: new Set([loser.id]) }).features;
+    const lbl = (ob) => f.find((x) => x.properties.id === db.byOb.get(ob).id).properties.lbl;
+    expect(lbl('Beersheba 1')).toBe(0);
   });
 });

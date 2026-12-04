@@ -30,8 +30,10 @@ function markLabels(places) {
   const groups = new Map();
   places.forEach((p) => {
     p.label = true;
+    p.labelKey = null;
     if (!p.hasPos) return;
     const k = `${norm(displayName(p.name))}|${p.lon.toFixed(4)}|${p.lat.toFixed(4)}`;
+    p.labelKey = k;
     const g = groups.get(k);
     if (g) g.push(p); else groups.set(k, [p]);
   });

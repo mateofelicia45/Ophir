@@ -23,6 +23,12 @@ export function measure(points) {
 
 export function placesToGeoJSON(places, { selectedId, focusIds, routeIds } = {}) {
   const focus = focusIds instanceof Set && focusIds.size > 0 ? focusIds : null;
+  // Un lugar con nombre propio en el mapa (parada del recorrido, elegido o del foco) apaga la
+  // etiqueta de su homónimo en el mismo punto: si no, el nombre saldría dos veces.
+  const named = new Set();
+  places.forEach((p) => {
+    if (p.labelKey && (p.id === selectedId || (routeIds && routeIds.has(p.id)) || (focus && focus.has(p.id)))) named.add(p.labelKey);
+  });
   return fc(
     places.filter((p) => p.hasPos).map((p) => pt([p.lon, p.lat], {
       id: p.id,
@@ -31,7 +37,7 @@ export function placesToGeoJSON(places, { selectedId, focusIds, routeIds } = {})
       certainty: p.certainty,
       importance: p.importance,
       // 0 si otro lugar del mismo nombre y del mismo punto ya lleva la etiqueta.
-      lbl: p.label === false ? 0 : 1,
+      lbl: p.label === false || (p.labelKey && named.has(p.labelKey) && p.id !== selectedId && !(routeIds && routeIds.has(p.id)) && !(focus && focus.has(p.id))) ? 0 : 1,
       sel: p.id === selectedId ? 1 : 0,
       dim: focus && !focus.has(p.id) ? 1 : 0,
       foc: focus && focus.has(p.id) ? 1 : 0,
@@ -63,6 +69,22 @@ export function routeToGeoJSON(route, db) {
     prev = c;
   });
   return { legs: fc(legs), stops: fc(stops) };
+}
+
+// Tramos de los recorridos de los períodos dados, para dibujarlos estáticos (sin paso a paso).
+// `ci` es el color del recorrido; `dim` 1 los atenúa mientras hay un recorrido abierto, que no se repite.
+export function periodRoutesToGeoJSON(db, periodIds, { activeId = null } = {}) {
+  const features = [];
+  db.routes.forEach((r) => {
+    if (!periodIds.has(r.periodId) || r.id === activeId) return;
+    routeToGeoJSON(r, db).legs.features.forEach((f) => {
+      features.push({
+        ...f,
+        properties: { ...f.properties, rid: r.id, ci: r.colorIndex, dim: activeId ? 1 : 0 },
+      });
+    });
+  });
+  return fc(features);
 }
 
 const closeRing = (r) => {

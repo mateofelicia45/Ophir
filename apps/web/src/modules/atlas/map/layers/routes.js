@@ -27,6 +27,35 @@ function legLayers(source, color) {
   ];
 }
 
+// Tramos de los recorridos del período elegido o de las capas históricas: estáticos, bajo el
+// recorrido abierto. Aproximado e hipotético, siempre punteados (DESIGN.md §5). El color es el
+// de cada recorrido (`ci`) y `dim` los atenúa mientras hay un recorrido abierto.
+export function periodLegLayers(P) {
+  const color = ['match', get('ci'), ...[0, 1, 2, 3, 4, 5, 6, 7].flatMap((i) => [i, P['r' + i]]), P.r0];
+  const opacity = ['case', ['==', get('dim'), 1], 0.16, 0.7];
+  const src = 'period-legs';
+  return [
+    {
+      id: src + '-texto', type: 'line', source: src,
+      filter: ['in', get('leg'), ['literal', ['texto', 'inicio']]],
+      layout: { 'line-join': 'round', 'line-cap': 'round' },
+      paint: { 'line-color': color, 'line-width': 2.2, 'line-opacity': opacity },
+    },
+    {
+      id: src + '-aprox', type: 'line', source: src,
+      filter: ['==', get('leg'), 'aprox'],
+      layout: { 'line-join': 'round' },
+      paint: { 'line-color': color, 'line-width': 2.2, 'line-dasharray': [3, 2], 'line-opacity': opacity },
+    },
+    {
+      id: src + '-hipotetico', type: 'line', source: src,
+      filter: ['==', get('leg'), 'hipotetico'],
+      layout: { 'line-join': 'round', 'line-cap': 'round' },
+      paint: { 'line-color': color, 'line-width': 2.2, 'line-dasharray': [0.5, 2.5], 'line-opacity': opacity },
+    },
+  ];
+}
+
 export function routeLegLayers(legColor) {
   return [...legLayers('route-legs', legColor), ...legLayers('route-anim', legColor)];
 }

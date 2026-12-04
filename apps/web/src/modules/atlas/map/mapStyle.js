@@ -7,7 +7,7 @@ import { layerGroup } from './layers/groups.js';
 import { baseLayers, riverLabelLayers, seaMask } from './layers/base.js';
 import { territoryLayers, territoryLabelLayers } from './layers/territories.js';
 import { roadLayers, roadLabelLayers } from './layers/roads.js';
-import { routeLegLayers, routeStopLayers } from './layers/routes.js';
+import { periodLegLayers, routeLegLayers, routeStopLayers } from './layers/routes.js';
 import { measureLayers } from './layers/measure.js';
 import { modernLayers } from './layers/modern.js';
 import { youLayers } from './layers/you.js';
@@ -49,6 +49,7 @@ export function buildStyle({
     'route-legs': { type: 'geojson', data: data.legs || fc() },
     'route-stops': { type: 'geojson', data: data.stops || fc() },
     'route-anim': { type: 'geojson', data: data.anim || fc() },
+    'period-legs': { type: 'geojson', data: data.periodLegs || fc() },
     places: { type: 'geojson', data: places },
     pins: ex.cluster
       ? { type: 'geojson', data: splitPins(places), cluster: true, clusterRadius: 38, clusterMaxZoom: 7 }
@@ -64,6 +65,7 @@ export function buildStyle({
     ...baseLayers(P, { theme, relief, borders: ex.borders }),
     ...territoryLayers(P),
     ...roadLayers(P, ex.roads),
+    ...periodLegLayers(P),
     ...routeLegLayers(legColor),
   ];
   if (ex.cluster) layers.push(...clusterLayers(P));

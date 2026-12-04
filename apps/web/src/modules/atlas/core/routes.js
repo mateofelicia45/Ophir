@@ -4,12 +4,14 @@ import { haversineKm } from './geo.js';
 
 export const LEG_LABEL = { inicio: 'punto de partida', texto: 'según el texto', aprox: 'aproximado', hipotetico: 'hipotético' };
 
-// Agrupa los recorridos por período, en el orden cronológico de la base.
-export function groupRoutesByPeriod(db) {
-  const groups = db.periods.map((p) => ({ id: p.id, name: p.nombre, routes: [] }));
+// Agrupa los recorridos por período, en el orden cronológico de la base. Con `periodId`
+// solo quedan los de ese período.
+export function groupRoutesByPeriod(db, periodId = '') {
+  const groups = db.periods.filter((p) => !periodId || p.id === periodId).map((p) => ({ id: p.id, name: p.nombre, routes: [] }));
   const byId = new Map(groups.map((g) => [g.id, g]));
   const other = { id: '', name: 'Otros', routes: [] };
   db.routes.forEach((r) => {
+    if (periodId && r.periodId !== periodId) return;
     const row = { id: r.id, name: r.name, stops: r.stops.length, people: r.people, colorIndex: r.colorIndex };
     (byId.get(r.periodId) || other).routes.push(row);
   });

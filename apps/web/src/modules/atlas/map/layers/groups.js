@@ -9,6 +9,7 @@ export const GROUPS = [
   ['territories-fill', ['territories-fill']],
   ['territories-line', ['territories-line', 'territories-line-disc']],
   ['roads', ['roads']],
+  ['period-legs', ['period-legs-texto', 'period-legs-aprox', 'period-legs-hipotetico']],
   ['route-legs', ['route-legs-texto', 'route-legs-aprox', 'route-legs-hipotetico', 'route-anim-texto', 'route-anim-aprox', 'route-anim-hipotetico']],
   ['places-cluster', ['places-cluster', 'places-cluster-count']],
   ['modern', ['modern-countries', 'modern-cities-3', 'modern-cities-2', 'modern-cities-1']],

@@ -53,8 +53,8 @@ function RouteDetail({ db, route, step, onStep, onClose, onReadRef }) {
   );
 }
 
-export default function RoutesPanel({ db, routeId, step, onOpen, onStep, onClose, onReadRef }) {
-  const groups = useMemo(() => groupRoutesByPeriod(db), [db]);
+export default function RoutesPanel({ db, routeId, periodId = '', step, onOpen, onStep, onClose, onReadRef }) {
+  const groups = useMemo(() => groupRoutesByPeriod(db, periodId), [db, periodId]);
   const route = routeId ? db.routes.find((r) => r.id === routeId) : null;
   return (
     <>
@@ -63,6 +63,12 @@ export default function RoutesPanel({ db, routeId, step, onOpen, onStep, onClose
         <h3 className="h3">Recorridos y viajes</h3>
         <p className="muted sm" style={{ margin: '0 0 4px' }}>Las líneas unen las paradas en el orden del texto: no reproducen el camino exacto.</p>
         <Legend />
+        {periodId && db.periodById[periodId] && (
+          <p className="muted sm" style={{ margin: '4px 0' }}>
+            Solo los recorridos de «{db.periodById[periodId].nombre}», el período elegido en la barra superior.
+          </p>
+        )}
+        {periodId && !groups.length && <p className="muted sm">Este período no tiene recorridos.</p>}
         {groups.map((g) => (
           <div key={g.id || 'otros'} className="rgrp">
             <h4 className="rgh">{g.name}</h4>

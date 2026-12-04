@@ -9,7 +9,7 @@ import { buildStyle, PALETTES, ATLAS_BOUNDS, INITIAL_VIEW, CREDITS, layerGroup, 
 const basemap = { land, borders, lakes, rivers };
 const ORDER = [
   'sea', 'hillshade', 'land', 'lakes', 'rivers', 'borders', 'territories-fill', 'territories-line',
-  'roads', 'route-legs', 'places-cluster', 'modern', 'places-circle', 'place-labels', 'places-major', 'place-labels-top', 'route-stops', 'measure', 'you',
+  'roads', 'period-legs', 'route-legs', 'places-cluster', 'modern', 'places-circle', 'place-labels', 'places-major', 'place-labels-top', 'route-stops', 'measure', 'you',
 ];
 const ids = (st) => st.layers.map((l) => l.id);
 const groupsInOrder = (st) => {
@@ -104,6 +104,25 @@ describe('buildStyle', () => {
       expect(f, l.id).not.toContain('hipotetico');
       expect(f, l.id).toContain('texto');
     }
+  });
+
+  it('los tramos de los recorridos de un período: aprox e hipotético punteados, debajo del recorrido abierto', () => {
+    const st = buildStyle({ theme: 'light', basemap, relief: false });
+    const by = (id) => st.layers.find((l) => l.id === id);
+    expect(st.sources['period-legs'].type).toBe('geojson');
+    expect(by('period-legs-aprox').paint['line-dasharray']).toEqual([3, 2]);
+    expect(by('period-legs-hipotetico').paint['line-dasharray']).toEqual([0.5, 2.5]);
+    expect(by('period-legs-aprox').filter).toEqual(['==', ['get', 'leg'], 'aprox']);
+    expect(by('period-legs-hipotetico').filter).toEqual(['==', ['get', 'leg'], 'hipotetico']);
+    expect(by('period-legs-texto').paint['line-dasharray']).toBeUndefined();
+    const f = JSON.stringify(by('period-legs-texto').filter);
+    expect(f).toContain('texto');
+    expect(f).not.toMatch(/aprox|hipotetico/);
+    // color por recorrido y atenuado con la propiedad `dim`
+    expect(JSON.stringify(by('period-legs-texto').paint['line-color'])).toContain(PALETTES.light.r3);
+    expect(JSON.stringify(by('period-legs-texto').paint['line-opacity'])).toContain('dim');
+    expect(layerGroup('period-legs-aprox')).toBe('period-legs');
+    expect(ids(st).indexOf('period-legs-texto')).toBeLessThan(ids(st).indexOf('route-legs-texto'));
   });
 
   it('los caminos antiguos y las fronteras también son punteados', () => {

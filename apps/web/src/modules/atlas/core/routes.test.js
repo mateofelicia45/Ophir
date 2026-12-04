@@ -10,6 +10,16 @@ import { groupRoutesByPeriod, stopProgress, sliceLine, stepGeo, LEG_LABEL, easeO
 const db = buildAtlasDb({ places, fichas, historia, nombresEs });
 const pablo2 = db.routes.find((r) => r.id === 'pablo2');
 
+describe('groupRoutesByPeriod con período elegido', () => {
+  it('la lista de Rutas se filtra por el período', () => {
+    const g = groupRoutesByPeriod(db, 'pablo');
+    expect(g.map((x) => x.id)).toEqual(['pablo']);
+    expect(g[0].routes.every((r) => db.routes.find((x) => x.id === r.id).periodId === 'pablo')).toBe(true);
+    expect(groupRoutesByPeriod(db, '').length).toBeGreaterThan(1);
+    expect(groupRoutesByPeriod(db, 'intertestamentario')).toEqual([]);
+  });
+});
+
 describe('groupRoutesByPeriod', () => {
   const groups = groupRoutesByPeriod(db);
   it('agrupa los 17 recorridos por período, en el orden cronológico de la base', () => {

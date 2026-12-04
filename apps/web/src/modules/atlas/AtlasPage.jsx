@@ -24,7 +24,7 @@ import MapOverlays from './ui/MapOverlays.jsx';
 import { useRouteStepper } from './ui/useRouteStepper.js';
 import { EMPTY_FILTERS } from './ui/filters.js';
 import { filterPlaces } from './core/filter.js';
-import { placesToGeoJSON, territoriesToGeoJSON } from './core/geo.js';
+import { placesToGeoJSON, territoriesToGeoJSON, periodRoutesToGeoJSON } from './core/geo.js';
 import { parseAtlasParams, toAtlasSearch } from './core/urlState.js';
 import { loadStore, saveStore } from './core/store.js';
 import { pushHistory } from './core/lists.js';
@@ -213,6 +213,11 @@ export default function AtlasPage() {
     const ids = territoryPeriods(periodId, store.layers);
     return territoriesToGeoJSON(db.territories.filter((t) => ids.has(t.periodId)));
   }, [db, periodId, store.layers]);
+  // Recorridos del período elegido y de las capas históricas: estáticos, atenuados con un recorrido abierto.
+  const periodLegs = useMemo(() => {
+    if (!db) return undefined;
+    return periodRoutesToGeoJSON(db, territoryPeriods(periodId, store.layers), { activeId: routeId });
+  }, [db, periodId, store.layers, routeId]);
   const route = db && routeId ? db.routes.find((r) => r.id === routeId) : null;
   const stepper = useRouteStepper({ db, route, setFlyTo });
   const routeGeo = stepper.geo || undefined;
@@ -282,6 +287,7 @@ export default function AtlasPage() {
             routes={{
               db,
               routeId,
+              periodId,
               step: stepper.step,
               onOpen: focusRoute,
               onStep: stepper.goTo,
@@ -297,6 +303,7 @@ export default function AtlasPage() {
               places={placesGeo}
               territories={territoriesGeo}
               routeGeo={routeGeo}
+              periodLegs={periodLegs}
               routeLeg={routeGeo ? routeGeo.active : null}
               routeColor={routeColor}
               selectedId={selectedId}
