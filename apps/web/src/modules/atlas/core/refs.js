@@ -36,6 +36,11 @@ export function bookOf(tok) {
   return -1;
 }
 
+// Índice del libro (0–65) de un alias ya compacto («hechos», «hch», «acts»), o -1.
+export function bookByAlias(compactTok) {
+  return BOOK_ALIAS.has(compactTok) ? BOOK_ALIAS.get(compactTok) : -1;
+}
+
 export function refLabel(r) {
   const { b, c1, v1, c2, v2 } = r;
   let s = BOOK_NAMES_ES[b] + ' ' + c1;

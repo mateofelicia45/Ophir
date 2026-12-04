@@ -129,9 +129,14 @@ export default function AtlasPage() {
       case 'person': applyFocus(personFocus(db, a.id)); break;
       case 'period': choosePeriod(a.id); break;
       case 'route': focusRoute(a.id); break;
+      case 'book':
+        setFilters((f) => ({ ...f, book: String(a.id) }));
+        setTab('explorar');
+        openLeft(true);
+        break;
       default: break;
     }
-  }, [db, selectPlace, focusPassage, applyFocus, choosePeriod, focusRoute]);
+  }, [db, selectPlace, focusPassage, applyFocus, choosePeriod, focusRoute, openLeft]);
 
   const clearFocus = useCallback(() => {
     setFocus(null);

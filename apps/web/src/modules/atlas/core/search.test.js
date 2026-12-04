@@ -8,6 +8,7 @@ import { searchAtlas } from './search.js';
 import { placesForChapter } from './filter.js';
 import { placesForRef } from './focus.js';
 import { plural } from './labels.js';
+import { displayName } from './text.js';
 
 const db = buildAtlasDb({ places, fichas, historia, nombresEs });
 
@@ -36,6 +37,40 @@ describe('searchAtlas', () => {
     }
     expect(searchAtlas(db, 'Hechos 27')[0].sub).toBe('21 lugares');
   });
+  const kinds = (q, n = 14) => searchAtlas(db, q, n);
+  const lugares = (q) => kinds(q).filter((r) => r.kind === 'Lugar').map((r) => displayName(r.label));
+
+  it('busca en las variantes de la ficha, la región y el texto de la ficha (repros de la revisión)', () => {
+    expect(lugares('transfiguración')).toEqual(expect.arrayContaining(['Monte Tabor', 'Monte Hermón']));
+    expect(lugares('naufragio')).toContain('Malta');
+    expect(lugares('Pentecostés')).toContain('Jerusalén');
+    expect(lugares('Aelia Capitolina')).toContain('Jerusalén');
+    expect(lugares('Tell Deir Alla')).toContain('Sucot');
+  });
+
+  it('un libro por nombre ofrece filtrar sus lugares', () => {
+    const r = searchAtlas(db, 'Hechos')[0];
+    expect(r).toMatchObject({ kind: 'Libro', label: 'Hechos', action: { type: 'book', id: 43 } });
+    expect(searchAtlas(db, 'hch 16')[0].kind).toBe('Pasaje');
+  });
+
+  it('«sion» abre el lugar Sion antes que los viajes misioneros', () => {
+    const r = searchAtlas(db, 'sion');
+    expect(r[0]).toMatchObject({ kind: 'Lugar', label: 'Sion' });
+    const iViaje = r.findIndex((x) => x.kind === 'Recorrido');
+    if (iViaje >= 0) expect(iViaje).toBeGreaterThan(0);
+  });
+
+  it('recorridos y períodos coinciden por comienzo de palabra, no por subcadena', () => {
+    expect(kinds('sion').some((r) => r.kind === 'Recorrido' && /misionero/.test(r.label))).toBe(false);
+    expect(kinds('misionero').some((r) => r.kind === 'Recorrido')).toBe(true);
+  });
+
+  it('los lugares fuertes no los desplazan los recorridos ni los períodos', () => {
+    const r = kinds('jerusalen');
+    expect(r.findIndex((x) => x.kind === 'Lugar')).toBeLessThan(r.findIndex((x) => x.kind === 'Recorrido') >>> 0);
+  });
+
   it('consulta vacía no devuelve nada', () => {
     expect(searchAtlas(db, '  ')).toEqual([]);
   });
