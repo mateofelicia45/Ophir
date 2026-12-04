@@ -2,7 +2,7 @@
 //
 // Uso (desde apps/web):
 //   npm run build
-//   node e2e/atlas.smoke.mjs                       # levanta `vite preview` en el puerto 4173
+//   npm run smoke  (o node e2e/atlas.smoke.mjs)    # levanta `vite preview` en el puerto 4173
 //   ATLAS_BASE_URL=http://localhost:5173 node e2e/atlas.smoke.mjs   # contra un servidor ya corriendo
 //   ATLAS_SHOTS=/ruta/capturas node e2e/atlas.smoke.mjs              # además guarda capturas
 //
@@ -63,7 +63,18 @@ async function waitMap(page) {
   await page.waitForFunction(() => window.__atlasMap.queryRenderedFeatures({ layers: ['land'] }).length > 0, null, { timeout: 30000 });
 }
 
+// Espera a que el mapa termine de moverse (el vuelo inicial puede seguir en curso).
+async function waitIdle(page) {
+  await page.waitForFunction(() => !window.__atlasMap.isMoving(), null, { timeout: 15000 });
+  await page.evaluate(() => new Promise((res) => {
+    const m = window.__atlasMap;
+    if (!m.isMoving()) { setTimeout(res, 300); return; }
+    m.once('idle', () => setTimeout(res, 300));
+  }));
+}
+
 async function zoomClickable(page, label) {
+  await waitIdle(page);
   const btn = page.locator('.maplibregl-ctrl-zoom-in');
   const before = await page.evaluate(() => window.__atlasMap.getZoom());
   try {
@@ -134,6 +145,12 @@ try {
     check(`3. el lugar queda sobre la hoja (${theme})`, vis.y < vis.sheetTop - 10 && vis.y > vis.mapTop,
       `y=${Math.round(vis.y)} hoja=${Math.round(vis.sheetTop)}`);
     await shot(page, `task-13-${theme}-mobile`);
+    // El asa amplía la ficha (no la cierra) y el lugar sigue encuadrado.
+    const grab = page.getByRole('button', { name: 'Ampliar o reducir la ficha' });
+    await grab.click();
+    check(`3. el asa amplía la ficha (${theme})`, (await grab.getAttribute('aria-expanded')) === 'true' && await sheet.isVisible());
+    await grab.click();
+    check(`3. el asa reduce la ficha (${theme})`, (await grab.getAttribute('aria-expanded')) === 'false');
     await zoomClickable(page, `con la ficha abierta (${theme})`);
     await page.getByRole('button', { name: 'Cerrar la ficha' }).click();
     await sheet.waitFor({ state: 'hidden', timeout: 5000 });
@@ -167,6 +184,18 @@ try {
       await shot(page, `task-13-${theme}-desktop`);
       await ctx.close();
     }
+  }
+
+  // 3b. El período elegido dibuja sus recorridos.
+  {
+    const errors = { pageerrors: [], console: [] };
+    const { ctx, page } = await newPage(browser, { width: 1440, height: 900 }, errors);
+    await page.goto(`${BASE}/atlas?periodo=pablo`);
+    await waitMap(page);
+    await waitIdle(page);
+    const n = await page.evaluate(() => window.__atlasMap.querySourceFeatures('period-legs').length);
+    check('3b. ?periodo=pablo dibuja los tramos de sus recorridos', n > 0, `${n} tramos`);
+    await ctx.close();
   }
 
   // 4. Lector -> Mapa.
