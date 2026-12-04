@@ -2,10 +2,11 @@ import { describe, it, expect } from 'vitest';
 import places from '@data/atlas/places.json';
 import fichas from '@data/atlas/fichas.json';
 import historia from '@data/atlas/historia.json';
+import nombresEs from '@data/atlas/nombres-es.json';
 import { buildAtlasDb } from './db.js';
 import { listOf, toggleList, pushHistory, verifyLists } from './lists.js';
 
-const db = buildAtlasDb({ places, fichas, historia });
+const db = buildAtlasDb({ places, fichas, historia, nombresEs });
 
 describe('listOf', () => {
   it('ignora ids que no existen y arma nombre y subtítulo', () => {

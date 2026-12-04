@@ -30,6 +30,8 @@ export function placesToGeoJSON(places, { selectedId, focusIds, routeIds } = {})
       type: p.type,
       certainty: p.certainty,
       importance: p.importance,
+      // 0 si otro lugar del mismo nombre y del mismo punto ya lleva la etiqueta.
+      lbl: p.label === false ? 0 : 1,
       sel: p.id === selectedId ? 1 : 0,
       dim: focus && !focus.has(p.id) ? 1 : 0,
       foc: focus && focus.has(p.id) ? 1 : 0,

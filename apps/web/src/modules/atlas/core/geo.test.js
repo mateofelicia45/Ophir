@@ -2,12 +2,13 @@ import { describe, it, expect } from 'vitest';
 import places from '@data/atlas/places.json';
 import fichas from '@data/atlas/fichas.json';
 import historia from '@data/atlas/historia.json';
+import nombresEs from '@data/atlas/nombres-es.json';
 import { buildAtlasDb } from './db.js';
 import {
   placesToGeoJSON, routeToGeoJSON, territoriesToGeoJSON, roadsToGeoJSON, modernToGeoJSON, haversineKm, measure, measureToGeoJSON,
 } from './geo.js';
 
-const db = buildAtlasDb({ places, fichas, historia });
+const db = buildAtlasDb({ places, fichas, historia, nombresEs });
 const pos = (ob) => { const p = db.byOb.get(ob); return [p.lon, p.lat]; };
 
 describe('haversineKm / measure', () => {
@@ -139,5 +140,15 @@ describe('measureToGeoJSON', () => {
   });
   it('measure([]) es cero', () => {
     expect(measure([])).toEqual({ legs: [], totalKm: 0, days: 0 });
+  });
+});
+
+describe('placesToGeoJSON: etiqueta única por nombre y punto', () => {
+  it('el homónimo en el mismo punto no lleva etiqueta (lbl 0) y el principal sí', () => {
+    const f = placesToGeoJSON(db.places).features;
+    const lbl = (ob) => f.find((x) => x.properties.id === db.byOb.get(ob).id).properties.lbl;
+    expect(lbl('Beersheba 1')).toBe(1);
+    expect(lbl('Beersheba 2')).toBe(0);
+    expect(lbl('Jerusalem')).toBe(1);
   });
 });

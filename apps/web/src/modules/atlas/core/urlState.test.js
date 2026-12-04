@@ -2,13 +2,14 @@ import { describe, it, expect } from 'vitest';
 import places from '@data/atlas/places.json';
 import fichas from '@data/atlas/fichas.json';
 import historia from '@data/atlas/historia.json';
+import nombresEs from '@data/atlas/nombres-es.json';
 import locations from '@data/atlas/locations.json';
 import { buildAtlasDb } from './db.js';
 import { parseAtlasParams, toAtlasSearch } from './urlState.js';
 import { LEGACY_IDS, LEGACY_OVERRIDES } from './legacyIds.js';
 import { haversineKm } from './geo.js';
 
-const db = buildAtlasDb({ places, fichas, historia });
+const db = buildAtlasDb({ places, fichas, historia, nombresEs });
 const vacio = { placeId: null, routeId: null, periodId: '', chapter: null };
 
 describe('parseAtlasParams', () => {

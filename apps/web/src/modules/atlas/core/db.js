@@ -1,11 +1,46 @@
-import { norm } from './text.js';
+import { norm, displayName } from './text.js';
 import { parseRef } from './refs.js';
 
-function esName(n, map) {
-  if (map[n]) return map[n];
-  const m = n.match(/^(.*)\s(\d+)$/);
-  if (m && map[m[1]]) return map[m[1]] + ' ' + m[2];
-  return n;
+// Nombre en español de un lugar sin ficha. Orden: diccionario de fichas.json, nombres
+// a mano de nombres-es.json (exactos o sin el número de homónimo) y, al final, las
+// reglas de ese archivo. Los grupos de cada regla se traducen con la misma función.
+function makeEsName(dict, nombresEs) {
+  const hand = (nombresEs && nombresEs.nombres) || {};
+  const reglas = ((nombresEs && nombresEs.reglas) || []).map(([re, to]) => [new RegExp(re), to]);
+  const es = (n) => {
+    if (dict[n]) return dict[n];
+    if (hand[n]) return hand[n];
+    const m = n.match(/^(.*)\s(\d+)$/);
+    if (m) {
+      if (dict[m[1]]) return dict[m[1]] + ' ' + m[2];
+      if (hand[m[1]]) return hand[m[1]] + ' ' + m[2];
+    }
+    const base = m ? m[1] : n;
+    const suf = m ? ' ' + m[2] : '';
+    for (const [re, to] of reglas) {
+      if (re.test(base)) return base.replace(re, (...g) => to.replace(/\$(\d)/g, (_, i) => es(g[+i]))) + suf;
+    }
+    return n;
+  };
+  return es;
+}
+
+// Una sola etiqueta por nombre y punto: lleva la ficha curada o el lugar más importante.
+function markLabels(places) {
+  const groups = new Map();
+  places.forEach((p) => {
+    p.label = true;
+    if (!p.hasPos) return;
+    const k = `${norm(displayName(p.name))}|${p.lon.toFixed(4)}|${p.lat.toFixed(4)}`;
+    const g = groups.get(k);
+    if (g) g.push(p); else groups.set(k, [p]);
+  });
+  groups.forEach((g) => {
+    if (g.length < 2) return;
+    const rank = (p) => (p.curated ? 0 : 1) * 10 + p.importance;
+    const best = g.reduce((a, b) => (rank(b) < rank(a) ? b : a));
+    g.forEach((p) => { p.label = p === best; });
+  });
 }
 
 function circle(lon, lat, r = 0.35, n = 48) {
@@ -18,7 +53,7 @@ function circle(lon, lat, r = 0.35, n = 48) {
   return ring;
 }
 
-export function buildAtlasDb({ places, fichas, historia }) {
+export function buildAtlasDb({ places, fichas, historia, nombresEs }) {
   const periods = (historia.periodos || []).map((p, i) => ({ ...p, i }));
   const periodById = {};
   periods.forEach((p) => { periodById[p.id] = p; });
@@ -33,7 +68,7 @@ export function buildAtlasDb({ places, fichas, historia }) {
 
   const fichaByOb = new Map();
   (fichas.fichas || []).forEach((f) => fichaByOb.set(f.ob, f));
-  const nombres = fichas.nombres || {};
+  const esName = makeEsName(fichas.nombres || {}, nombresEs);
 
   const people = new Map();
   const addPerson = (name, id) => {
@@ -83,7 +118,7 @@ export function buildAtlasDb({ places, fichas, historia }) {
     const p = {
       id: r.id,
       ob: r.n,
-      name: f ? f.nombre : esName(r.n, nombres),
+      name: f ? f.nombre : esName(r.n),
       alt: r.alt || [],
       type: (f && f.tipo) || r.t,
       certainty: (f && f.certeza) || r.q,
@@ -121,6 +156,8 @@ export function buildAtlasDb({ places, fichas, historia }) {
     byOb.set(p.ob, p);
     if (f && f.personajes) f.personajes.forEach((nm) => addPerson(nm, p.id));
   });
+
+  markLabels(out);
 
   const routes = (historia.rutas || []).map((ru, i) => {
     const stops = ru.paradas.map((s) => {

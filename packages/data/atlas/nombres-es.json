@@ -1,0 +1,145 @@
+{
+ "nota": "Nombres en español de los lugares de OpenBible que no tienen ficha ni figuran en el diccionario de fichas.json. Se aplican en este orden: (1) diccionario de fichas.json «nombres»; (2) «nombres» de este archivo, por nombre exacto o sin el número final de homónimo; (3) «reglas», en orden: cada una es [expresión regular, reemplazo]; $1, $2… se traducen también. La grafía sigue la tradición bíblica en español (RVR1960 y NBLA); el nombre inglés queda como subtítulo (campo ob). Para corregir o agregar un nombre basta editar este archivo.",
+ "reglas": [
+  [
+   "^Upper (.+)$",
+   "$1 de arriba"
+  ],
+  [
+   "^Lower (.+)$",
+   "$1 de abajo"
+  ],
+  [
+   "^Valley of the (.+)$",
+   "Valle del $1"
+  ],
+  [
+   "^Valley of (.+)$",
+   "Valle de $1"
+  ],
+  [
+   "^Brook of (.+)$",
+   "Arroyo de $1"
+  ],
+  [
+   "^Sea of (.+)$",
+   "Mar de $1"
+  ],
+  [
+   "^Mount (.+)$",
+   "Monte $1"
+  ],
+  [
+   "^Tower of (.+)$",
+   "Torre de $1"
+  ],
+  [
+   "^City of (.+)$",
+   "Ciudad de $1"
+  ],
+  [
+   "^Waters of (.+)$",
+   "Aguas de $1"
+  ],
+  [
+   "^Beth-(.+)$",
+   "Bet-$1"
+  ]
+ ],
+ "nombres": {
+  "Benjamin Gate": "Puerta de Benjamín",
+  "Broad Wall": "Muro Ancho",
+  "Beyond the River": "Más allá del Río",
+  "Brook of the Arabah": "Arroyo del Arabá",
+  "Brook of the Willows": "Arroyo de los Sauces",
+  "City of Destruction": "Ciudad de la Destrucción",
+  "City of Palms": "Ciudad de las Palmeras",
+  "City of Salt": "Ciudad de la Sal",
+  "Corner Gate": "Puerta del Ángulo",
+  "Angle": "El Ángulo",
+  "Diviners’ Oak": "Encina de los Adivinos",
+  "Dragon Spring": "Fuente del Dragón",
+  "East Gate": "Puerta Oriental",
+  "East Square": "Plaza Oriental",
+  "Ephraim Gate": "Puerta de Efraín",
+  "Fountain Gate": "Puerta de la Fuente",
+  "Gate of the Foundation": "Puerta del Cimiento",
+  "Gate of the Guard": "Puerta de la Guardia",
+  "Gate of Yeshanah": "Puerta Vieja",
+  "Hall of Judgment": "Pórtico del Juicio",
+  "Hall of Pillars": "Pórtico de las Columnas",
+  "Hall of the Throne": "Pórtico del Trono",
+  "Herod’s palace": "Palacio de Herodes",
+  "Holy Place": "Lugar Santo",
+  "Most Holy Place": "Lugar Santísimo",
+  "Horse Gate": "Puerta de los Caballos",
+  "House of the Forest of Lebanon": "Casa del Bosque del Líbano",
+  "King’s Valley": "Valle del Rey",
+  "Lower Gulloth": "Fuentes de abajo",
+  "Upper Gulloth": "Fuentes de arriba",
+  "Lower Pool": "Estanque de abajo",
+  "Upper Pool": "Estanque de arriba",
+  "Old Pool": "Estanque Viejo",
+  "Middle Gate": "Puerta del Medio",
+  "Mount Baalah": "Monte de Baala",
+  "Mount Bashan": "Monte de Basán",
+  "Mount Ephron": "Monte de Efrón",
+  "Mount Esau": "Monte de Esaú",
+  "Mount Halak": "Monte Halac",
+  "Mount Shepher": "Monte Sefer",
+  "Mount Zalmon": "Monte Zalmón",
+  "Muster Gate": "Puerta del Juicio",
+  "New Gate": "Puerta Nueva",
+  "North Gate": "Puerta del Norte",
+  "South Gate": "Puerta del Sur",
+  "West Gate": "Puerta del Oeste",
+  "People’s Gate": "Puerta del Pueblo",
+  "Potsherd Gate": "Puerta de la Alfarería",
+  "Rock of Escape": "Peña de las Divisiones",
+  "River": "El Río",
+  "Second Quarter": "Segundo Barrio",
+  "Serpent’s Stone": "Peña de Zohelet",
+  "Sheep Gate": "Puerta de las Ovejas",
+  "Solomon’s Portico": "Pórtico de Salomón",
+  "South": "El Sur",
+  "Straight Street": "Calle Derecha",
+  "The Lord Is There": "Jehová-sama",
+  "The Lord Will Provide": "Jehová-jireh",
+  "Tower of Hananel": "Torre de Hananeel",
+  "Tower of the Hundred": "Torre de Hamea",
+  "Tower of the Ovens": "Torre de los Hornos",
+  "Valley Gate": "Puerta del Valle",
+  "Valley of Beracah": "Valle de Beraca",
+  "Valley of Decision": "Valle de la Decisión",
+  "Valley of Eshcol": "Valle de Escol",
+  "Valley of Gibeon": "Valle de Gabaón",
+  "Valley of Hebron": "Valle de Hebrón",
+  "Valley of Iphtahel": "Valle de Iftahel",
+  "Valley of Lebanon": "Valle del Líbano",
+  "Valley of Mizpeh": "Valle de Mizpa",
+  "Valley of Shaveh": "Valle de Save",
+  "Valley of Shittim": "Valle de Sitim",
+  "Valley of Succoth": "Valle de Sucot",
+  "Valley of Zephathah": "Valle de Sefata",
+  "Valley of the Arnon": "Valle del Arnón",
+  "Washer’s Field": "Campo del Lavador",
+  "Water Gate": "Puerta de las Aguas",
+  "Way of Holiness": "Camino de Santidad",
+  "Wildgoats’ Rocks": "Peñascos de las Cabras Monteses",
+  "Abila Lysaniou": "Abila de Lisanias",
+  "Caleb Ephrathah": "Caleb-efrata",
+  "Geruth Chimham": "Gerut-quimam",
+  "Beeroth Bene-jaakan": "Beerot-bene-jaacán",
+  "Heracleopolis Magna": "Heracleópolis Magna",
+  "Heracleopolis Parva": "Heracleópolis Parva",
+  "Lower Beth-horon": "Bet-horón de abajo",
+  "Upper Beth-horon": "Bet-horón de arriba",
+  "Carthage": "Cartago",
+  "Mortar": "Mactes",
+  "North": "El Norte",
+  "East": "El Este",
+  "Pelusium": "Pelusio",
+  "Thapsacus": "Tifsa",
+  "Gabbatha": "Gabata"
+ }
+}

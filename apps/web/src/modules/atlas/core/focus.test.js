@@ -2,11 +2,12 @@ import { describe, it, expect } from 'vitest';
 import places from '@data/atlas/places.json';
 import fichas from '@data/atlas/fichas.json';
 import historia from '@data/atlas/historia.json';
+import nombresEs from '@data/atlas/nombres-es.json';
 import { buildAtlasDb } from './db.js';
 import { parseRef } from './refs.js';
 import { passageFocus, personFocus, routeFocus, cameraFor, periodBounds, placesForRef } from './focus.js';
 
-const db = buildAtlasDb({ places, fichas, historia });
+const db = buildAtlasDb({ places, fichas, historia, nombresEs });
 
 describe('passageFocus', () => {
   it('«hch 16» enfoca Filipos y sugiere un período', () => {

@@ -56,7 +56,7 @@ function labelLayers(P, labelsOn, notSel) {
       const base = {
         type: 'symbol',
         minzoom: fam.minz[i],
-        filter: ['all', ['==', get('importance'), imp], notSel, ['==', get('dim'), 0], ['!=', get('foc'), 1],
+        filter: ['all', ['==', get('importance'), imp], notSel, ['==', get('lbl'), 1], ['==', get('dim'), 0], ['!=', get('foc'), 1],
           ['in', get('type'), ['literal', fam.types]]],
       };
       if (fam.maxzoom) base.maxzoom = fam.maxzoom;

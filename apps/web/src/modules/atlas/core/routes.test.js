@@ -2,11 +2,12 @@ import { describe, it, expect } from 'vitest';
 import places from '@data/atlas/places.json';
 import fichas from '@data/atlas/fichas.json';
 import historia from '@data/atlas/historia.json';
+import nombresEs from '@data/atlas/nombres-es.json';
 import { buildAtlasDb } from './db.js';
 import { routeToGeoJSON, measure } from './geo.js';
 import { groupRoutesByPeriod, stopProgress, sliceLine, stepGeo, LEG_LABEL, easeOut } from './routes.js';
 
-const db = buildAtlasDb({ places, fichas, historia });
+const db = buildAtlasDb({ places, fichas, historia, nombresEs });
 const pablo2 = db.routes.find((r) => r.id === 'pablo2');
 
 describe('groupRoutesByPeriod', () => {

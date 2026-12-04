@@ -2,13 +2,14 @@ import { describe, it, expect } from 'vitest';
 import places from '@data/atlas/places.json';
 import fichas from '@data/atlas/fichas.json';
 import historia from '@data/atlas/historia.json';
+import nombresEs from '@data/atlas/nombres-es.json';
 import { buildAtlasDb } from './db.js';
 import { searchAtlas } from './search.js';
 import { placesForChapter } from './filter.js';
 import { placesForRef } from './focus.js';
 import { plural } from './labels.js';
 
-const db = buildAtlasDb({ places, fichas, historia });
+const db = buildAtlasDb({ places, fichas, historia, nombresEs });
 
 describe('searchAtlas', () => {
   it('jerusalen sin acento encuentra Jerusalén primero', () => {
