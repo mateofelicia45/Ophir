@@ -170,7 +170,15 @@ export default function AtlasMap({
     map.keyboard.disableRotation();
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     map.addControl(new maplibregl.ScaleControl({ unit: 'metric', maxWidth: 120 }), 'bottom-left');
-    map.addControl(new maplibregl.AttributionControl({ compact: false, customAttribution: CREDITS }), 'bottom-right');
+    // En celular los créditos se pliegan tras el botón ⓘ (siguen a un toque): desplegados ocupan tres líneas
+    // y, con la hoja inferior al 90%, taparían el zoom.
+    const compactCredits = window.matchMedia('(max-width: 899px)').matches;
+    map.addControl(new maplibregl.AttributionControl({ compact: compactCredits, customAttribution: CREDITS }), 'bottom-right');
+    if (compactCredits) {
+      // MapLibre los deja desplegados al crearlos: se pliegan para que solo se vea el botón ⓘ.
+      const attrib = map.getContainer().querySelector('.maplibregl-ctrl-attrib');
+      if (attrib) { attrib.removeAttribute('open'); attrib.classList.remove('maplibregl-compact-show'); }
+    }
 
     // El disco de los marcadores se registra en cuanto existe el estilo (y otra vez si
     // un setStyle lo pierde), antes de que se procesen las teselas de 'pins'.

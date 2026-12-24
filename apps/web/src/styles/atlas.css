@@ -203,6 +203,8 @@ position:relative;height:100%;width:100%;display:flex;flex-direction:column;back
   /* Con la hoja inferior abierta, la escala y los créditos suben por encima de ella; el zoom (arriba a la derecha) queda libre. */
   .atlas-app.ro .maplibregl-ctrl-bottom-left,.atlas-app.ro .maplibregl-ctrl-bottom-right{bottom:52%}
   .atlas-app.ro.sf .maplibregl-ctrl-bottom-left,.atlas-app.ro.sf .maplibregl-ctrl-bottom-right{bottom:90%}
+  /* En el 10% que deja la hoja ampliada, el botón ⓘ de los créditos se corre a la izquierda del zoom en vez de taparlo. */
+  .atlas-app.ro.sf .maplibregl-ctrl-bottom-right{right:48px}
   .atlas-app .scrim{display:block;position:absolute;inset:0;background:rgba(10,15,20,.35);border:0;z-index:44;cursor:pointer}
   .atlas-app .grab{display:flex;justify-content:center;align-items:center;height:22px;border:0;background:none;cursor:pointer;flex:none;width:100%}
   .atlas-app .grab span{width:44px;height:5px;border-radius:3px;background:var(--line)}
