@@ -52,6 +52,7 @@ export function searchAtlas(db, q, limit = 12, roads = []) {
   const nq = norm(q);
   if (!nq) return [];
   const head = [];
+  let bookByAbbrev = null;
   const ref = parseRef(q);
   if (ref) {
     head.push({
@@ -63,7 +64,11 @@ export function searchAtlas(db, q, limit = 12, roads = []) {
   } else {
     const bt = nq.replace(/\s+/g, '');
     const bi = bt.length > 2 ? bookByAlias(bt) : -1;
-    if (bi >= 0) head.push({ kind: 'Libro', label: BOOK_NAMES_ES[bi], sub: 'Filtrar lugares del libro', action: { type: 'book', id: bi } });
+    if (bi >= 0) {
+      const item = { kind: 'Libro', label: BOOK_NAMES_ES[bi], sub: 'Filtrar lugares del libro', action: { type: 'book', id: bi } };
+      // El nombre completo del libro va primero; una abreviatura o alias («Dan») cede ante un lugar de ese nombre.
+      if (bt === norm(BOOK_NAMES_ES[bi]).replace(/\s+/g, '')) head.push(item); else bookByAbbrev = item;
+    }
   }
 
   const people = [];
@@ -108,7 +113,8 @@ export function searchAtlas(db, q, limit = 12, roads = []) {
     };
   };
   const top = scored.slice(0, 12);
-  const strong = top.filter((x) => x.base >= 520).map(toItem);
+  const exact = top.filter((x) => x.base >= 1000).map(toItem);
+  const strong = top.filter((x) => x.base >= 520 && x.base < 1000).map(toItem);
   const weak = top.filter((x) => x.base < 520).map(toItem);
-  return [...head, ...strong, ...people, ...caminos, ...routes, ...periods, ...weak].slice(0, Math.max(limit, 0) || 12);
+  return [...head, ...exact, ...(bookByAbbrev ? [bookByAbbrev] : []), ...strong, ...people, ...caminos, ...routes, ...periods, ...weak].slice(0, Math.max(limit, 0) || 12);
 }

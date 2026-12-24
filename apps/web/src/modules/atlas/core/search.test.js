@@ -55,6 +55,14 @@ describe('searchAtlas', () => {
     expect(searchAtlas(db, 'hch 16')[0].kind).toBe('Pasaje');
   });
 
+  it('«Dan» abre la ciudad antes que el libro de Daniel; «Daniel» sigue dando el libro primero', () => {
+    const dan = searchAtlas(db, 'Dan');
+    expect(dan[0]).toMatchObject({ kind: 'Lugar', label: 'Dan' });
+    expect(dan.some((r) => r.kind === 'Libro' && r.label === 'Daniel')).toBe(true);
+    expect(searchAtlas(db, 'Daniel')[0]).toMatchObject({ kind: 'Libro', label: 'Daniel' });
+    expect(searchAtlas(db, 'Hechos')[0]).toMatchObject({ kind: 'Libro', label: 'Hechos' });
+  });
+
   it('«sion» abre el lugar Sion antes que los viajes misioneros', () => {
     const r = searchAtlas(db, 'sion');
     expect(r[0]).toMatchObject({ kind: 'Lugar', label: 'Sion' });
