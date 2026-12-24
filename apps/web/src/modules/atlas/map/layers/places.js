@@ -1,7 +1,10 @@
 // Marcadores y nombres de lugares (con y sin agrupación). Sin React ni MapLibre.
 import { FONTS } from '../palettes.js';
 import { layerGroup } from './groups.js';
-import { PIN_TYPES, fc, get, vis, labelHalo, typeColor, byImportance } from './shared.js';
+import { PIN_TYPES, fc, get, vis, labelHalo, typeColor, byImportance, RIVER_PLACE_LABELS_OFF } from './shared.js';
+
+// Un río cuya línea del mapa base ya lleva su nombre no repite la etiqueta de lugar.
+const notRiverLine = ['!', ['all', ['==', get('type'), 'rio'], ['in', get('name'), ['literal', RIVER_PLACE_LABELS_OFF]]]];
 
 const isPin = (f) => PIN_TYPES.includes(f.properties && f.properties.type);
 export function splitPins(places) {
@@ -56,7 +59,7 @@ function labelLayers(P, labelsOn, notSel) {
       const base = {
         type: 'symbol',
         minzoom: fam.minz[i],
-        filter: ['all', ['==', get('importance'), imp], notSel, ['==', get('lbl'), 1], ['==', get('dim'), 0], ['!=', get('foc'), 1],
+        filter: ['all', ['==', get('importance'), imp], notSel, ['==', get('lbl'), 1], ['==', get('dim'), 0], ['!=', get('foc'), 1], notRiverLine,
           ['in', get('type'), ['literal', fam.types]]],
       };
       if (fam.maxzoom) base.maxzoom = fam.maxzoom;
@@ -210,7 +213,7 @@ export function placeLayers(P, { labelsOn, isSel, notSel }) {
     marker('places-key', ['all', ['any', ['<=', get('importance'), 2], isSel], notFoc], true, true),
     {
       // Los lugares del foco (pasaje, personaje, recorrido) siempre llevan nombre, en arcilla.
-      id: 'place-labels-foc', type: 'symbol', source: 'places', filter: ['all', ['==', get('foc'), 1], ['==', get('lbl'), 1], notSel],
+      id: 'place-labels-foc', type: 'symbol', source: 'places', filter: ['all', ['==', get('foc'), 1], ['==', get('lbl'), 1], notRiverLine, notSel],
       layout: {
         visibility: vis(labelsOn),
         'text-field': get('name'), 'text-font': FONTS.serifBold,

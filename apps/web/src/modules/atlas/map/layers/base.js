@@ -57,17 +57,13 @@ export function baseLayers(P, { theme, relief, borders }) {
   return layers;
 }
 
-// Ríos que no tienen un lugar propio con nombre en la base: solo ellos llevan el nombre sobre la
-// línea; los demás ya se nombran con su lugar («Río Jordán»), y dos nombres serían duplicados.
-// core/riverLabels.test.js comprueba que esta lista siga siendo cierta.
-export const LINE_LABEL_RIVERS = ['Cedrón', 'Yarcón'];
-
+// Los nombres de los ríos son del mapa base: la línea nombra todos, con cualquier foco o filtro, y la
+// etiqueta del lugar de tipo río con el mismo nombre se oculta (RIVER_PLACE_LABELS_OFF en shared.js).
 export function riverLabelLayers(P, labelsOn) {
   const halo = labelHalo(P);
   return [
     {
-      id: 'river-labels', type: 'symbol', source: 'rivers', minzoom: 7,
-      filter: ['in', get('name'), ['literal', LINE_LABEL_RIVERS]],
+      id: 'river-labels', type: 'symbol', source: 'rivers', minzoom: 5,
       layout: {
         visibility: vis(labelsOn),
         'symbol-placement': 'line', 'symbol-spacing': 420,

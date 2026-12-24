@@ -20,3 +20,11 @@ export function labelHalo(P) {
 // Tramos pendientes (los que vienen después de la parada activa) se dibujan tenues.
 export const AHEAD_OPACITY = ['case', ['==', get('ahead'), 1], 0.35, 1];
 export const AHEAD_NAME_OPACITY = ['case', ['==', get('ahead'), 1], 0.8, 1];
+
+// Lugares de tipo río con el mismo nombre que una línea de río del mapa base: la línea los nombra
+// (siempre, con cualquier foco o filtro) y su etiqueta de lugar se oculta para no repetirlos.
+// core/riverLabels.test.js comprueba que esta lista siga siendo cierta.
+export const RIVER_PLACE_LABELS_OFF = [
+  'Río Jordán', 'Río Nilo', 'Río Éufrates', 'Río Tigris', 'Río Arnón', 'Río Jaboc', 'Río Cisón', 'Zered',
+  'Río Abana', 'Farfar', 'Río Quebar', 'Habor', 'Ulai', 'Besor', 'Torrente de Egipto',
+];
