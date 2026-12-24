@@ -50,6 +50,27 @@ describe('placesToGeoJSON', () => {
 });
 
 describe('routeToGeoJSON', () => {
+  it('un lugar que se visita otra vez lleva el nombre solo en su primera parada y el número en todas', () => {
+    const rutas = db.routes.filter((r) => {
+      const ids = r.stops.map((x) => x.placeId).filter(Boolean);
+      return new Set(ids).size < ids.length;
+    });
+    expect(rutas.length).toBeGreaterThan(0);
+    rutas.forEach((r) => {
+      const { stops } = routeToGeoJSON(r, db);
+      const porLugar = new Map();
+      stops.features.forEach((f) => {
+        const l = porLugar.get(f.properties.placeId) || [];
+        l.push(f.properties);
+        porLugar.set(f.properties.placeId, l);
+      });
+      porLugar.forEach((visitas, id) => {
+        expect(visitas.filter((v) => v.nm === 1), `${r.id} ${id}`).toHaveLength(1);
+        expect(visitas[0].nm, `${r.id} ${id}`).toBe(1);
+      });
+      expect(stops.features.every((f) => Number.isInteger(f.properties.n))).toBe(true);
+    });
+  });
   const abraham = db.routes.find((r) => r.id === 'abraham');
   it('el tramo 6 (parada índice 5, hacia Egipto) es hipotético', () => {
     const { legs } = routeToGeoJSON(abraham, db);

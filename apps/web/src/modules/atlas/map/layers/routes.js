@@ -75,6 +75,7 @@ export function routeStopLayers(P, legColor, labelsOn) {
     },
     {
       id: 'route-stops-name', type: 'symbol', source: 'route-stops',
+      filter: ['==', get('nm'), 1],
       layout: {
         visibility: vis(labelsOn),
         'text-field': get('name'), 'text-font': FONTS.serifBold,

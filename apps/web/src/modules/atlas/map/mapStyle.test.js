@@ -257,6 +257,10 @@ describe('buildStyle', () => {
     }
   });
 
+  it('el nombre de las paradas se dibuja solo en la primera visita (nm)', () => {
+    const st = buildStyle({ basemap, theme: 'light' });
+    expect(st.layers.find((x) => x.id === 'route-stops-name').filter).toEqual(['==', ['get', 'nm'], 1]);
+  });
   it('los lugares del foco llevan etiqueta propia en arcilla', () => {
     const st = buildStyle({ basemap, theme: 'light' });
     const l = st.layers.find((x) => x.id === 'place-labels-foc');

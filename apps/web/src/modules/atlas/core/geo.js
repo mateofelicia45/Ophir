@@ -58,12 +58,15 @@ export function placesToGeoJSON(places, { selectedId, focusIds, routeIds } = {})
 export function routeToGeoJSON(route, db) {
   const legs = [];
   const stops = [];
+  const seen = new Set();
   let prev = null;
   route.stops.forEach((s, i) => {
     const p = s.placeId != null ? db.byId.get(s.placeId) : null;
     if (!p || !p.hasPos) return;
     const c = [p.lon, p.lat];
-    stops.push(pt(c, { n: i + 1, placeId: p.id, name: displayName(p.name) }));
+    // `nm` 1 solo en la primera visita: el nombre se dibuja una vez por lugar, los números en cada parada.
+    stops.push(pt(c, { n: i + 1, placeId: p.id, name: displayName(p.name), nm: seen.has(p.id) ? 0 : 1 }));
+    seen.add(p.id);
     if (prev) {
       legs.push({
         type: 'Feature',
