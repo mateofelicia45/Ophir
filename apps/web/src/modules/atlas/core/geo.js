@@ -23,11 +23,16 @@ export function measure(points) {
 
 export function placesToGeoJSON(places, { selectedId, focusIds, routeIds } = {}) {
   const focus = focusIds instanceof Set && focusIds.size > 0 ? focusIds : null;
-  // Un lugar con nombre propio en el mapa (parada del recorrido, elegido o del foco) apaga la
-  // etiqueta de su homónimo en el mismo punto: si no, el nombre saldría dos veces.
-  const named = new Set();
+  // Un solo nombre por nombre y punto, elegido entre los lugares que se dibujan: primero el
+  // elegido, luego los de un recorrido o del foco, y entre los demás el de ficha curada y
+  // más importante. Así el dueño del nombre nunca es un lugar que un filtro dejó afuera.
+  const tier = (p) => (p.id === selectedId ? 0 : (routeIds && routeIds.has(p.id)) || (focus && focus.has(p.id)) ? 1 : 2);
+  const rank = (p) => tier(p) * 100 + (p.curated ? 0 : 1) * 10 + p.importance;
+  const owner = new Map();
   places.forEach((p) => {
-    if (p.labelKey && (p.id === selectedId || (routeIds && routeIds.has(p.id)) || (focus && focus.has(p.id)))) named.add(p.labelKey);
+    if (!p.hasPos || !p.labelKey) return;
+    const cur = owner.get(p.labelKey);
+    if (!cur || rank(p) < rank(cur)) owner.set(p.labelKey, p);
   });
   return fc(
     places.filter((p) => p.hasPos).map((p) => pt([p.lon, p.lat], {
@@ -36,8 +41,8 @@ export function placesToGeoJSON(places, { selectedId, focusIds, routeIds } = {})
       type: p.type,
       certainty: p.certainty,
       importance: p.importance,
-      // 0 si otro lugar del mismo nombre y del mismo punto ya lleva la etiqueta.
-      lbl: p.label === false || (p.labelKey && named.has(p.labelKey) && p.id !== selectedId && !(routeIds && routeIds.has(p.id)) && !(focus && focus.has(p.id))) ? 0 : 1,
+      // 1 solo en el dueño del nombre de su punto.
+      lbl: !p.labelKey || owner.get(p.labelKey) === p ? 1 : 0,
       sel: p.id === selectedId ? 1 : 0,
       dim: focus && !focus.has(p.id) ? 1 : 0,
       foc: focus && focus.has(p.id) ? 1 : 0,

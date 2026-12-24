@@ -210,7 +210,7 @@ export function placeLayers(P, { labelsOn, isSel, notSel }) {
     marker('places-key', ['all', ['any', ['<=', get('importance'), 2], isSel], notFoc], true, true),
     {
       // Los lugares del foco (pasaje, personaje, recorrido) siempre llevan nombre, en arcilla.
-      id: 'place-labels-foc', type: 'symbol', source: 'places', filter: ['all', ['==', get('foc'), 1], notSel],
+      id: 'place-labels-foc', type: 'symbol', source: 'places', filter: ['all', ['==', get('foc'), 1], ['==', get('lbl'), 1], notSel],
       layout: {
         visibility: vis(labelsOn),
         'text-field': get('name'), 'text-font': FONTS.serifBold,

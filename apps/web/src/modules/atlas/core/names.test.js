@@ -4,7 +4,10 @@ import fichas from '@data/atlas/fichas.json';
 import historia from '@data/atlas/historia.json';
 import nombresEs from '@data/atlas/nombres-es.json';
 import { buildAtlasDb } from './db.js';
-import { placesForChapter } from './filter.js';
+import { placesForChapter, filterPlaces } from './filter.js';
+import { placesToGeoJSON } from './geo.js';
+import { passageFocus } from './focus.js';
+import { parseRef } from './refs.js';
 import { displayName, norm } from './text.js';
 
 const db = buildAtlasDb({ places, fichas, historia, nombresEs });
@@ -75,5 +78,36 @@ describe('una etiqueta por nombre y punto', () => {
     expect(g('Beersheba 1').find((p) => p.label).ob).toBe('Beersheba 1');
     expect(g('Geba 1').find((p) => p.label).ob).toBe('Geba 1');
     expect(db.byOb.get('Bethel 3').label).toBe(false);
+  });
+
+  // Lo que marca el mapa (la propiedad lbl de cada punto), no solo la marca estática de la base.
+  const labelled = (feats, nombre) => feats.filter((f) => f.properties.lbl === 1 && f.properties.name === nombre);
+
+  it('con el foco de Génesis 21 solo una Beerseba lleva etiqueta', () => {
+    const f = passageFocus(db, parseRef('gen 21'));
+    const feats = placesToGeoJSON(db.places, { focusIds: f.placeIds }).features;
+    const foc = feats.filter((x) => x.properties.foc === 1 && x.properties.name === 'Beerseba');
+    expect(foc.length).toBeGreaterThan(1);
+    expect(labelled(foc, 'Beerseba')).toHaveLength(1);
+  });
+
+  it('con el período babilónico el grupo de Betel lleva exactamente una etiqueta', () => {
+    const shown = filterPlaces(db, { periodId: 'babilonico' });
+    const feats = placesToGeoJSON(shown).features;
+    const betel = feats.filter((x) => x.properties.name === 'Betel' && Math.abs(x.geometry.coordinates[0] - db.byOb.get('Bethel 3').lon) < 1e-4 && Math.abs(x.geometry.coordinates[1] - db.byOb.get('Bethel 3').lat) < 1e-4);
+    expect(betel.length).toBeGreaterThan(0);
+    expect(betel.filter((x) => x.properties.lbl === 1)).toHaveLength(1);
+  });
+
+  it('en cualquier vista todo grupo de nombre y punto lleva a lo sumo una etiqueta', () => {
+    for (const periodId of ['', 'babilonico', 'pablo']) {
+      const feats = placesToGeoJSON(filterPlaces(db, { periodId })).features;
+      const cuenta = new Map();
+      feats.forEach((x) => {
+        const k = `${x.properties.name}|${x.geometry.coordinates.join(',')}`;
+        cuenta.set(k, (cuenta.get(k) || 0) + x.properties.lbl);
+      });
+      [...cuenta].forEach(([k, n]) => expect(n, `${periodId} ${k}`).toBe(1));
+    }
   });
 });

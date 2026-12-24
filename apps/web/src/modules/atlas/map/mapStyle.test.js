@@ -261,6 +261,8 @@ describe('buildStyle', () => {
     const st = buildStyle({ basemap, theme: 'light' });
     const l = st.layers.find((x) => x.id === 'place-labels-foc');
     expect(l.filter).toContainEqual(['==', ['get', 'foc'], 1]);
+    // Un solo nombre por nombre y punto también en el foco.
+    expect(l.filter).toContainEqual(['==', ['get', 'lbl'], 1]);
     expect(l.paint['text-color']).toBe(PALETTES.light.clay);
   });
   it.each(['light', 'dark'])('tema %s: el tramo animado conserva el punteado de aprox/hipotético', (theme) => {
