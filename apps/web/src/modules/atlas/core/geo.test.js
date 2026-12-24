@@ -196,6 +196,27 @@ describe('contorno del lugar elegido', () => {
     expect(w).toBeLessThan(e);
     expect(s).toBeLessThan(n);
   });
+  it('solo se dibujan y encuadran los polígonos que contienen el punto del propio lugar', () => {
+    ['Ur 1', 'Tarshish 1', 'Bethany 2', 'Shur', 'Marah'].forEach((ob) => {
+      const p = db.byOb.get(ob);
+      expect(placeOutlineToGeoJSON(p).features, p.name).toEqual([]);
+      expect(placeOutlineBounds(p), p.name).toBeNull();
+    });
+    expect(placeOutlineToGeoJSON(db.byOb.get('Samaria 2')).features).toHaveLength(1);
+  });
+  it('en toda la base, si hay contorno el punto cae dentro del encuadre', () => {
+    let withOutline = 0;
+    db.places.filter((p) => p.hasPos).forEach((p) => {
+      const b = placeOutlineBounds(p);
+      if (!b) { expect(placeOutlineToGeoJSON(p).features, p.name).toEqual([]); return; }
+      withOutline += 1;
+      expect(p.lon, p.name).toBeGreaterThanOrEqual(b[0][0]);
+      expect(p.lon, p.name).toBeLessThanOrEqual(b[1][0]);
+      expect(p.lat, p.name).toBeGreaterThanOrEqual(b[0][1]);
+      expect(p.lat, p.name).toBeLessThanOrEqual(b[1][1]);
+    });
+    expect(withOutline).toBeGreaterThan(0);
+  });
   it('un lugar sin polígono no dibuja contorno', () => {
     expect(placeOutlineToGeoJSON(db.byOb.get('Jerusalem')).features).toEqual([]);
     expect(placeOutlineBounds(db.byOb.get('Jerusalem'))).toBeNull();
