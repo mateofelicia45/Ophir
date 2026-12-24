@@ -15,7 +15,7 @@ Hoy Ophir tiene un solo aspecto: oscuro azulado (#0d1117) con oro (#c8a446), en 
 - hay símbolos Unicode y emojis mezclados como íconos;
 - el atlas, recién mergeado, tiene su propio claro y oscuro, y no conversa con el resto.
 
-**Referencia visual.** El lienzo «Ophir: cinco estéticas» (privado de Mateo: https://claude.ai/artifact/7d9G3d8NBpe9fM8o3nCuei) tiene cinco láminas con la misma pantalla del Lector: Juan 4:1–10 en RV1909, con sus colores de resaltado, la palabra clave ἔδει y los dos caminos a Jerusalén. Las copias están en `docs/prototipos/estetica/` (`codice`, `codice-oscuro`, `editorial`, `lampara` y `clasico`, en formato `.dc.html`). De ahí salen los valores exactos de color, letra y espaciado. Este documento dice cómo llevarlos a la app.
+**Referencia visual.** El lienzo «Ophir: cinco estéticas» (privado de Mateo: https://claude.ai/artifact/7d9G3d8NBpe9fM8o3nCuei) tiene cinco láminas con la misma pantalla del Lector: Juan 4:1–10 en RV1909, con sus colores de resaltado, la palabra clave ἔδει y los dos caminos a Jerusalén. Las copias están en `docs/prototipos/estetica/` (`codice`, `codice-oscuro`, `editorial`, `lampara` y `clasico`, en formato `.dc.html`). De ahí salen los valores exactos de color, letra y espaciado. Este documento dice cómo llevarlos a la app. Las láminas también muestran contenidos de estudio que el Lector todavía no tiene; este proyecto no los construye (§6.5).
 
 ## 2. Objetivos
 
@@ -30,7 +30,7 @@ Hoy Ophir tiene un solo aspecto: oscuro azulado (#0d1117) con oro (#c8a446), en 
 7. **Accesible en todos los temas:**
    - texto con un contraste de al menos 4.5:1 (3:1 en texto grande y gráficos);
    - foco visible;
-   - controles de 44 px como mínimo;
+   - controles de 44 px como mínimo (en el atlas, este proyecto no cambia medidas: ver §6.7);
    - todo usable en el ancho de un celular.
 8. **Sin costo visible de rendimiento:** las letras se sirven desde la app y solo se descargan las del tema activo.
 
@@ -125,7 +125,7 @@ La regla general la vigila una prueba (§6.10): ningún texto de ningún tema ba
 - **Servidas desde la app.** Se usan con `@fontsource`, como ya hace el atlas, y se quita el enlace a Google Fonts de `index.html`. Así la app funciona sin conexión y no depende de terceros.
 - **Familias.** Playfair Display, Inter, Source Serif 4 e IBM Plex Sans (estas dos ya están), Cormorant Garamond, Literata y Libre Baskerville. Solo se incluyen los pesos y estilos que usan las láminas, en el subconjunto latino.
 - **Solo se descarga lo que se usa.** Todas quedan declaradas con `@font-face`, pero el navegador descarga solo las que usa el tema activo. El constructor mide la carga de Inicio y del Lector antes y después.
-- **Griego y hebreo.** El Interlineal, la Concordancia, los Diccionarios y las palabras clave como «ἔδει» en el Lector usan letras propias en todos los temas, con cobertura completa:
+- **Griego y hebreo.** El Interlineal, la Concordancia, los Diccionarios y cualquier otro texto en griego o hebreo usan letras propias en todos los temas, con cobertura completa:
   - griego politónico, con espíritus y acentos (por ejemplo, Gentium Plus o Noto Serif);
   - hebreo con puntos vocálicos (por ejemplo, Noto Serif Hebrew o Frank Ruhl Libre).
 
@@ -153,7 +153,14 @@ La regla general la vigila una prueba (§6.10): ningún texto de ningún tema ba
 - **Números de versículo** según el tema: rúbrica en los Códice, oro en Lámpara y Clásico, colgados al margen en Editorial.
 - **Capitular.** En los Códice, el primer versículo del capítulo lleva capitular y sus primeras palabras en versalitas, sin romper la fila del versículo.
 - **Encabezado del capítulo.** El libro y el capítulo van en la letra de títulos. Los botones llevan ícono y texto (Paralelo, Mapa, Comentario, Oír) y miden 44 px como mínimo.
-- **Notas laterales.** El comentario, la palabra clave y el mapa del pasaje usan las tarjetas del tema.
+- **Panel lateral.** El panel que ya existe (Comentario) usa las tarjetas del tema. El botón Mapa sigue abriendo el atlas en el capítulo.
+- **Lo que las láminas muestran y el Lector no tiene.** Para ilustrar el estilo, las láminas incluyen contenidos que el Lector todavía no tiene:
+  - el título de la perícopa con su rango («Jesús y la mujer samaritana», «Juan 4 · 1–42»);
+  - la tarjeta de palabra clave (ἔδει);
+  - el mapa del pasaje con los dos caminos;
+  - la leyenda de los colores usados en el capítulo.
+
+  Este proyecto no los construye (§3): son funciones nuevas que necesitan datos (títulos de sección, notas curadas) o un diseño propio. Quedan en el §8. El encabezado muestra libro y capítulo.
 
 ### 6.6 Colores de resaltado
 
@@ -173,6 +180,7 @@ La regla general la vigila una prueba (§6.10): ningún texto de ningún tema ba
 - **Lugar elegido.** Su resaltado usa el acento del tema solo si tiene un contraste de 3:1 contra la tierra del mapa; si no, queda el color actual.
 - **Letras.** La letra del atlas no cambia con el tema: Source Serif 4 e IBM Plex Sans. Las etiquetas del mapa salen de glifos ya generados (`tools/build-glyphs.mjs`) y los paneles están afinados con esas medidas.
 - **Botón de sol y luna.** Pasa a abrir la lista de temas. El campo `theme` del estado del atlas desaparece y el modo sale del tema global. Un valor viejo guardado se ignora.
+- **Medidas.** Este proyecto no cambia tamaños ni disposición del atlas. Hoy sus controles miden de 32 a 40 px (barra superior, segmentos, filas, chips y zoom de MapLibre), por debajo de los 44 px del objetivo 7. Llevarlos a 44 px obliga a reacomodar la barra, los paneles y la hoja del celular, y a rehacer las mediciones del smoke. Eso va con el trabajo de utilidad del mapa (§8).
 - **Smoke.** El smoke del atlas pasa con un tema claro y con uno oscuro.
 
 ### 6.8 Marco, íconos e Inicio
@@ -271,10 +279,17 @@ Cada entrega es un PR a `main`, que se mergea con el OK de Mateo:
 7. Las letras se sirven desde la app y se quita Google Fonts.
 8. Los íconos se dibujan en el repo, sin dependencias nuevas.
 9. El griego y el hebreo tienen letras propias en todos los temas.
+10. Lo que las láminas muestran y el Lector no tiene (título de perícopa, palabra clave, mapa del pasaje y leyenda de colores) no entra en los temas.
+11. En el atlas cambian los colores y el selector, no las medidas; los controles de 44 px del atlas van con el trabajo de utilidad del mapa.
 
 ## 8. Fuera de este diseño (después)
 
 - **Lectura de corrido, en párrafos.** Necesita marcas de párrafo por versión; se podrían tomar de una edición que las tenga y alinearlas por versículo.
+- **Mapa del pasaje en el Lector:** la tarjeta «En el atlas» de las láminas, el «compañero de lectura» del §8 del diseño del atlas. Es candidato para el trabajo de utilidad del mapa, según lo que Mateo responda sobre qué necesita del mapa al estudiar. `packages/data/atlas/caminos.json` ya tiene los dos caminos de Juan 4 con sus notas.
+- **Tarjeta de palabra clave:** necesita contenido curado (qué palabra y qué nota) que hoy no existe.
+- **Títulos de perícopa:** necesitan datos de secciones que las versiones no traen.
+- **Leyenda de los colores usados en el capítulo.**
+- **Controles de 44 px en el atlas,** junto con el trabajo de utilidad del mapa.
 - Tema automático según la hora o según el dispositivo.
 - Tierra y mar del mapa teñidos según el tema.
 - Cambios de contenido o de funciones en los módulos (la fase de «otros módulos»), incluida la importación de notas al atlas.
