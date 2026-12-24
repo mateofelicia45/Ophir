@@ -31,7 +31,7 @@ const NAV_GROUPS = [
   {
     label: 'CONTEXTO HISTÓRICO',
     items: [
-      { to: '/atlas', icon: '◉', label: 'Atlas 3D' },
+      { to: '/atlas', icon: '◉', label: 'Atlas bíblico' },
       { to: '/linea-tiempo', icon: '⟷', label: 'Línea de tiempo' },
     ],
   },
@@ -90,9 +90,13 @@ export default function Sidebar() {
                 }
                 title={collapsed ? item.label : undefined}
               >
-                <span className="nav-icon">{item.icon}</span>
-                {!collapsed && <span className="nav-label">{item.label}</span>}
-                {isActive && !collapsed && <span className="nav-indicator" />}
+                {({ isActive }) => (
+                  <>
+                    <span className="nav-icon">{item.icon}</span>
+                    {!collapsed && <span className="nav-label">{item.label}</span>}
+                    {isActive && !collapsed && <span className="nav-indicator" />}
+                  </>
+                )}
               </NavLink>
             ))}
           </div>
