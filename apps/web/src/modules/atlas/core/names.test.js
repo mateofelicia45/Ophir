@@ -21,6 +21,11 @@ describe('nombres en español', () => {
     expect(malos).toEqual([]);
   });
 
+  it('nombres a mano con la grafía de RVR1960 (Jos 19:14, Jue 9:48)', () => {
+    expect(displayName(db.byOb.get('Valley of Iphtahel').name)).toBe('Valle de Jefte-el');
+    expect(displayName(db.byOb.get('Mount Zalmon').name)).toBe('Monte Salmón');
+  });
+
   it('presupuesto fijo en importancia 4', () => {
     const malos = pos.filter((p) => p.importance === 4 && english(p)).map((p) => `${p.ob} → ${p.name}`);
     expect(malos.length, malos.join('; ')).toBeLessThanOrEqual(0);
