@@ -147,10 +147,36 @@ try {
     await shot(page, `task-13-${theme}-mobile`);
     // El asa amplía la ficha (no la cierra) y el lugar sigue encuadrado.
     const grab = page.getByRole('button', { name: 'Ampliar o reducir la ficha' });
+    const sheetRatio = () => page.evaluate(() => {
+      const map = window.__atlasMap.getContainer().getBoundingClientRect();
+      return document.querySelector('.atlas-app .right').getBoundingClientRect().height / map.height;
+    });
+    const normal = await sheetRatio();
     await grab.click();
     check(`3. el asa amplía la ficha (${theme})`, (await grab.getAttribute('aria-expanded')) === 'true' && await sheet.isVisible());
+    // La hoja crece de verdad: bien por encima de su alto normal y cerca del 90% del mapa.
+    await page.waitForFunction(() => !window.__atlasMap.isMoving(), null, { timeout: 10000 });
+    const grown = await sheetRatio();
+    check(`3. la hoja ampliada llega a ~90% del mapa (${theme})`, grown > normal + 0.2 && grown > 0.8 && grown < 0.95,
+      `normal ${normal.toFixed(2)} → ampliada ${grown.toFixed(2)}`);
+    // Con la hoja al 90% los créditos no tapan el zoom y siguen al alcance (ⓘ).
+    const over = await page.evaluate(() => {
+      const r = (el) => el.getBoundingClientRect();
+      const z = r(document.querySelector('.maplibregl-ctrl-zoom-in'));
+      const a = r(document.querySelector('.maplibregl-ctrl-attrib'));
+      return { overlap: !(a.right <= z.left || a.left >= z.right || a.bottom <= z.top || a.top >= z.bottom), h: a.height, compact: !!document.querySelector('.maplibregl-ctrl-attrib.maplibregl-compact') };
+    });
+    check(`3. con la hoja al 90% los créditos no tapan el zoom (${theme})`, !over.overlap && over.compact, `alto ${Math.round(over.h)} px`);
+    await page.locator('.maplibregl-ctrl-attrib-button').click();
+    const credits = await page.locator('.maplibregl-ctrl-attrib-inner').innerText();
+    check(`3. los créditos de licencia siguen alcanzables (${theme})`, /OpenBible\.info \(CC BY 4\.0\)/.test(credits) && /ODbL/.test(credits));
+    await page.locator('.maplibregl-ctrl-attrib-button').click();
+    await shot(page, `task-13-${theme}-mobile-sheet90`);
     await grab.click();
     check(`3. el asa reduce la ficha (${theme})`, (await grab.getAttribute('aria-expanded')) === 'false');
+    await page.waitForFunction(() => !window.__atlasMap.isMoving(), null, { timeout: 10000 });
+    const back = await sheetRatio();
+    check(`3. la hoja vuelve a su alto normal (${theme})`, Math.abs(back - normal) < 0.03, `${back.toFixed(2)} vs ${normal.toFixed(2)}`);
     await zoomClickable(page, `con la ficha abierta (${theme})`);
     await page.getByRole('button', { name: 'Cerrar la ficha' }).click();
     await sheet.waitFor({ state: 'hidden', timeout: 5000 });
